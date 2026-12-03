@@ -1,0 +1,2172 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Daily Security Engineering Dashboard</title>
+        <style>
+            :root {
+                --bg: #0f172a;
+                --card-bg: #1e293b;
+                --text: #f8fafc;
+                --accent: #38bdf8;
+                --border: #334155;
+            }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 2rem; margin: 0; }
+            h1 { font-size: 1.75rem; margin-bottom: 0.25rem; color: var(--accent); }
+            .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; }
+            
+            .archive-row { color: #94a3b8; font-size: 0.8rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.45rem 0.75rem; align-items: center; }
+            .archive-row a { color: var(--accent); }
+
+            .date-filter { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; }
+            .date-filter-label { color: #94a3b8; font-size: 0.8rem; margin-bottom: 0.55rem; }
+            .date-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.7rem; }
+            .date-chip { min-height: 44px; padding: 0.45rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; font-size: 0.85rem; cursor: pointer; touch-action: manipulation; }
+            .date-chip[aria-pressed="true"] { background: #0369a1; border-color: var(--accent); color: #fff; }
+            .date-range { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+            .date-range label { color: #94a3b8; font-size: 0.8rem; display: flex; align-items: center; gap: 0.35rem; }
+            .date-range input[type="date"], .date-apply { font-size: 16px; min-height: 44px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); padding: 0.35rem 0.55rem; }
+            .date-apply { background: #0369a1; color: #fff; cursor: pointer; font-weight: 600; touch-action: manipulation; }
+            .date-status { color: #94a3b8; font-size: 0.8rem; margin-top: 0.55rem; }
+            .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+            .date-badge { display: inline-block; margin-left: 0.4rem; background: #334155; color: #cbd5e1; border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 600; }
+            .empty-state { color: #94a3b8; padding: 1rem 0; }
+
+            .tab-header { display: flex; gap: 1rem; border-bottom: 2px solid var(--border); margin-bottom: 1.5rem; }
+            .tab-btn { background: none; border: none; color: #94a3b8; font-size: 1rem; font-weight: 600; padding: 0.75rem 1.25rem; cursor: pointer; border-bottom: 3px solid transparent; }
+            .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+            .metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+            .metric-card { background: var(--card-bg); border: 1px solid var(--border); padding: 0.75rem 1rem; border-radius: 6px; }
+            .metric-card .loc-name { font-size: 0.8rem; color: #94a3b8; }
+            .metric-card .loc-count { font-size: 1.25rem; font-weight: bold; color: var(--accent); }
+
+            table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 8px; overflow: visible; margin-top: 0.5rem; }
+            th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+            th { background-color: #0284c7; color: white; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; position: relative; }
+
+            .col-filter-box { margin-top: 0.45rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+            .col-search { width: 100%; padding: 0.4rem; border-radius: 4px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 16px; box-sizing: border-box; }
+            .ms-wrap { position: relative; margin-top: 0.3rem; }
+            .ms-toggle { width: 100%; padding: 0.35rem 0.45rem; border-radius: 4px; border: 1px solid var(--border); background: #0f172a; color: #cbd5e1; font-size: 16px; text-align: left; cursor: pointer; min-height: 44px; }
+            .ms-panel { display: none; position: absolute; z-index: 30; left: 0; min-width: 100%; max-height: 220px; overflow: auto; background: #0f172a; border: 1px solid var(--border); border-radius: 4px; padding: 0.4rem; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+            .ms-wrap.open .ms-panel { display: block; }
+            .ms-option { display: flex; gap: 0.4rem; align-items: flex-start; padding: 0.2rem 0; color: #e2e8f0; font-size: 0.75rem; cursor: pointer; }
+            .ms-option input { margin-top: 0.15rem; }
+            .ms-mode { display: flex; margin-top: 0.3rem; }
+            .ms-mode-btn { flex: 1; min-height: 32px; padding: 0.25rem 0.4rem; border: 1px solid var(--border); background: #0f172a; color: #94a3b8; font-size: 0.7rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+            .ms-mode-btn:first-child { border-radius: 4px 0 0 4px; }
+            .ms-mode-btn:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+            .ms-mode-btn.active[data-mode="include"] { background: #0369a1; color: #fff; border-color: var(--accent); }
+            .ms-mode-btn.active[data-mode="exclude"] { background: #9f1239; color: #fff; border-color: #fb7185; }
+            .ms-wrap.exclude .ms-toggle { border-color: #fb7185; color: #fda4af; }
+            .badge { background: #0369a1; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+            .badge-danger { background: #9f1239; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+            .score { color: #facc15; font-weight: bold; }
+            a { color: var(--accent); text-decoration: none; font-weight: 500; }
+            .completed-filter { display: flex; flex-wrap: wrap; gap: 0.45rem 0.75rem; align-items: center; margin: 0 0 0.75rem; }
+            .completed-filter-label { color: #94a3b8; font-size: 0.8rem; }
+            .completed-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+            .completed-chip { min-height: 36px; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; font-size: 0.85rem; cursor: pointer; touch-action: manipulation; }
+            .completed-chip[aria-pressed="true"] { background: #0369a1; border-color: var(--accent); color: #fff; }
+            .completed-hint { color: #64748b; font-size: 0.75rem; }
+            #jobsTable tbody tr { cursor: pointer; }
+            #jobsTable tbody tr:hover { background: #334155; }
+            #jobsTable tbody tr.completed { opacity: 0.55; }
+            #jobsTable tbody tr.completed strong { text-decoration: line-through; }
+            .done-badge { display: inline-block; margin-left: 0.4rem; background: #166534; color: #bbf7d0; border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 600; }
+
+            @media (max-width: 640px) {
+                body { padding: 1rem; }
+                h1 { font-size: 1.35rem; }
+                .tab-header { flex-wrap: wrap; gap: 0; }
+                .tab-btn { flex: 1 1 100%; text-align: left; }
+                .date-range { flex-direction: column; align-items: stretch; }
+                .date-range label { width: 100%; justify-content: space-between; }
+                .ms-panel { left: 0; right: 0; min-width: 0; }
+                th, td { padding: 0.55rem 0.65rem; }
+                table { min-width: 640px; }
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Security Engineering Job Dashboard</h1>
+        <div class="subtitle">Generated on 2026-12-03 22:53:29 UTC</div>
+        <div class="archive-row">
+            <a href="../index.html">Latest</a>
+            
+            <a href="index_2026-12-03.html">2026-12-03</a>
+            
+            <a href="index_2026-12-02.html">2026-12-02</a>
+            
+            <a href="index_2026-12-01.html">2026-12-01</a>
+            
+            <a href="index_2026-11-30.html">2026-11-30</a>
+            
+            <a href="index_2026-11-29.html">2026-11-29</a>
+            
+            <a href="index_2026-11-28.html">2026-11-28</a>
+            
+            <a href="index_2026-11-27.html">2026-11-27</a>
+            
+        </div>
+        
+
+        <div class="tab-header">
+            <button class="tab-btn active" id="activeTabBtn" onclick="switchTab('activeTab', this)">Active Security Roles (82)</button>
+            <button class="tab-btn" id="discardedTabBtn" onclick="switchTab('discardedTab', this)">Discarded Roles (99)</button>
+        </div>
+
+        <!-- TAB 1: ACTIVE JOBS -->
+        <div id="activeTab">
+            <h2>Location Breakdown</h2>
+            <div class="metrics-grid" id="metricsGrid">
+                
+                <div class="metric-card">
+                    <div class="loc-name">Bengaluru, India</div>
+                    <div class="loc-count">29</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Hyderabad, India</div>
+                    <div class="loc-count">15</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Chennai, India</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Coimbatore, India</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Singapore</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Malaysia</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Canada</div>
+                    <div class="loc-count">14</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">United Kingdom</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Australia</div>
+                    <div class="loc-count">10</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Netherlands</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Ireland</div>
+                    <div class="loc-count">8</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Japan</div>
+                    <div class="loc-count">3</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">Germany</div>
+                    <div class="loc-count">0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">United Arab Emirates</div>
+                    <div class="loc-count">5</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="loc-name">New Zealand</div>
+                    <div class="loc-count">3</div>
+                </div>
+                
+            </div>
+
+            <div class="completed-filter" id="completedFilter">
+                <div class="completed-filter-label">Show</div>
+                <div class="completed-chips">
+                    <button type="button" class="completed-chip" data-mode="incomplete" aria-pressed="true">Incomplete</button>
+                    <button type="button" class="completed-chip" data-mode="completed" aria-pressed="false">Completed</button>
+                    <button type="button" class="completed-chip" data-mode="both" aria-pressed="false">Both</button>
+                </div>
+                <div class="completed-hint">Double-click a row to mark it complete</div>
+            </div>
+
+            <div class="table-scroll">
+            <table id="jobsTable">
+                <thead>
+                    <tr>
+                        <th>Job Title
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('jobsTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Company
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('jobsTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Blind Score
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('jobsTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Location
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('jobsTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-security-engineer-at-lseg-4472161878" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer</strong></td>
+                        <td>LSEG</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-security-engineer-at-lseg-4472161878" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-cybersecurity-engineer-at-aspire-4460919872" title="Double-click to mark complete">
+                        <td><strong>Senior Cybersecurity Engineer</strong></td>
+                        <td>Aspire</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-cybersecurity-engineer-at-aspire-4460919872" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-security-engineer-product-security-at-ecolab-4455304587" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer - Product Security</strong></td>
+                        <td>Ecolab</td>
+                        <td><span class="score">★ 3.6</span></td>
+                        <td><span class="badge">Bengaluru East, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-security-engineer-product-security-at-ecolab-4455304587" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/cybersecurity-engineer-digital-solutions-at-fresenius-medical-care-4498161141" title="Double-click to mark complete">
+                        <td><strong>Cybersecurity Engineer - Digital Solutions</strong></td>
+                        <td>Fresenius Medical Care</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cybersecurity-engineer-digital-solutions-at-fresenius-medical-care-4498161141" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-engineer-at-jiostar-4438494059" title="Double-click to mark complete">
+                        <td><strong>Security Engineer</strong></td>
+                        <td>JioStar</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-engineer-at-jiostar-4438494059" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-application-security-engineer-at-snabbit-4498127293" title="Double-click to mark complete">
+                        <td><strong>Senior Application Security Engineer</strong></td>
+                        <td>Snabbit</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-application-security-engineer-at-snabbit-4498127293" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-engineer-sme-m365-expert-at-amazure-technologies-pvt-ltd-4498122194" title="Double-click to mark complete">
+                        <td><strong>Security Engineer (SME)/M365 expert</strong></td>
+                        <td>Amazure Technologies Pvt Ltd</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-engineer-sme-m365-expert-at-amazure-technologies-pvt-ltd-4498122194" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-security-engineer-ii-confluent-at-ibm-4488280422" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer II - Confluent</strong></td>
+                        <td>IBM</td>
+                        <td><span class="score">★ 3.3</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-security-engineer-ii-confluent-at-ibm-4488280422" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-engineer-at-tibil-solutions-4497179869" title="Double-click to mark complete">
+                        <td><strong>Security Engineer</strong></td>
+                        <td>Tibil Solutions</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Greater Bengaluru Area</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-engineer-at-tibil-solutions-4497179869" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/lead-security-engineer-security-architect-at-symphonyai-4490308083" title="Double-click to mark complete">
+                        <td><strong>Lead Security Engineer / Security Architect</strong></td>
+                        <td>SymphonyAI</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru East, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/lead-security-engineer-security-architect-at-symphonyai-4490308083" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/principal-engineer-cybersecurity-at-harman-india-4476005524" title="Double-click to mark complete">
+                        <td><strong>Principal Engineer - Cybersecurity</strong></td>
+                        <td>HARMAN India</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-engineer-cybersecurity-at-harman-india-4476005524" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-automation-engineer-at-persistent-systems-4497319284" title="Double-click to mark complete">
+                        <td><strong>Security Automation Engineer</strong></td>
+                        <td>Persistent Systems</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-automation-engineer-at-persistent-systems-4497319284" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/engineer-information-security-network-security-at-lowe-s-india-4489007864" title="Double-click to mark complete">
+                        <td><strong>Engineer - Information Security_Network Security</strong></td>
+                        <td>Lowe's India</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/engineer-information-security-network-security-at-lowe-s-india-4489007864" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-endpoint-security-patch-management-engineer-at-applicantz-4498114575" title="Double-click to mark complete">
+                        <td><strong>Senior Endpoint Security Patch Management Engineer</strong></td>
+                        <td>Applicantz</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-endpoint-security-patch-management-engineer-at-applicantz-4498114575" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/info-security-analyst-admin-consultant-at-ascendion-4497304622" title="Double-click to mark complete">
+                        <td><strong>Info/Security - Analyst/Admin/Consultant</strong></td>
+                        <td>Ascendion</td>
+                        <td><span class="score">★ 4.0</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/info-security-analyst-admin-consultant-at-ascendion-4497304622" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/product-cybersecurity-engineer-at-quest-global-4497145561" title="Double-click to mark complete">
+                        <td><strong>Product Cybersecurity Engineer</strong></td>
+                        <td>Quest Global</td>
+                        <td><span class="score">★ 2.7</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/product-cybersecurity-engineer-at-quest-global-4497145561" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/avp-security-automation-senior-developer-l10-at-synchrony-4498129995" title="Double-click to mark complete">
+                        <td><strong>AVP, Security Automation Senior Developer (L10)</strong></td>
+                        <td>Synchrony</td>
+                        <td><span class="score">★ 4.0</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/avp-security-automation-senior-developer-l10-at-synchrony-4498129995" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/principal-security-quality-engineer-at-procore-technologies-4498156163" title="Double-click to mark complete">
+                        <td><strong>Principal Security Quality Engineer</strong></td>
+                        <td>Procore Technologies</td>
+                        <td><span class="score">★ 3.6</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-security-quality-engineer-at-procore-technologies-4498156163" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/oracle-paas-cloud-security-senior-consultant-at-deloitte-4435490254" title="Double-click to mark complete">
+                        <td><strong>Oracle PaaS Cloud Security - Senior Consultant</strong></td>
+                        <td>Deloitte</td>
+                        <td><span class="score">★ 3.6</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/oracle-paas-cloud-security-senior-consultant-at-deloitte-4435490254" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/cyber-data-protection-databricks-security-senior-consultant-at-deloitte-4489025328" title="Double-click to mark complete">
+                        <td><strong>Cyber - Data Protection- Databricks Security - Senior Consultant</strong></td>
+                        <td>Deloitte</td>
+                        <td><span class="score">★ 3.6</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cyber-data-protection-databricks-security-senior-consultant-at-deloitte-4489025328" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/sr-software-engineer-cybersecurity-integrations-armis-at-servicenow-4498160885" title="Double-click to mark complete">
+                        <td><strong>Sr Software Engineer - Cybersecurity Integrations (Armis)</strong></td>
+                        <td>ServiceNow</td>
+                        <td><span class="score">★ 3.8</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/sr-software-engineer-cybersecurity-integrations-armis-at-servicenow-4498160885" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-administrator-at-trantor-4497197228" title="Double-click to mark complete">
+                        <td><strong>Security Administrator</strong></td>
+                        <td>Trantor</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-administrator-at-trantor-4497197228" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/cpu-cores-post%E2%80%91silicon-validation-security-at-amd-4471216437" title="Double-click to mark complete">
+                        <td><strong>CPU/Cores Post‑Silicon Validation (Security)</strong></td>
+                        <td>AMD</td>
+                        <td><span class="score">★ 3.7</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cpu-cores-post%E2%80%91silicon-validation-security-at-amd-4471216437" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/application-security-technology-at-digit-insurance-4495469256" title="Double-click to mark complete">
+                        <td><strong>Application Security Technology</strong></td>
+                        <td>Digit Insurance</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/application-security-technology-at-digit-insurance-4495469256" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/information-security-engineer-ii-iam-automation-sql-scripting-at-first-citizens-india-4472723468" title="Double-click to mark complete">
+                        <td><strong>Information Security Engineer II - IAM (Automation, SQL, Scripting)</strong></td>
+                        <td>First Citizens India</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/information-security-engineer-ii-iam-automation-sql-scripting-at-first-citizens-india-4472723468" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-security-compliance-assessor-at-nokia-4488243185" title="Double-click to mark complete">
+                        <td><strong>Senior Security Compliance Assessor</strong></td>
+                        <td>Nokia</td>
+                        <td><span class="score">★ 3.6</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-security-compliance-assessor-at-nokia-4488243185" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-architect-at-avanade-4498236252" title="Double-click to mark complete">
+                        <td><strong>Security Architect</strong></td>
+                        <td>Avanade</td>
+                        <td><span class="score">★ 3.8</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-architect-at-avanade-4498236252" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/associate-principal-engineer-threat-researcher-at-saviynt-4473235960" title="Double-click to mark complete">
+                        <td><strong>Associate Principal Engineer - Threat Researcher</strong></td>
+                        <td>Saviynt</td>
+                        <td><span class="score">★ 3.1</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/associate-principal-engineer-threat-researcher-at-saviynt-4473235960" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/rtl-design-engineer-caliptra-security-subsystem-at-altera-4498227666" title="Double-click to mark complete">
+                        <td><strong>RTL Design Engineer (Caliptra & Security Subsystem)</strong></td>
+                        <td>Altera</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/rtl-design-engineer-caliptra-security-subsystem-at-altera-4498227666" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-full-stack-engineer-%E2%80%93-application-security-devsecops-at-ai-crew-solutions-4497186899" title="Double-click to mark complete">
+                        <td><strong>Senior Full Stack Engineer – Application Security & DevSecOps</strong></td>
+                        <td>AI Crew Solutions</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-full-stack-engineer-%E2%80%93-application-security-devsecops-at-ai-crew-solutions-4497186899" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/senior-ai-security-engineer-at-invoicecloud-inc-4471710527" title="Double-click to mark complete">
+                        <td><strong>Senior AI Security Engineer</strong></td>
+                        <td>InvoiceCloud, Inc.</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-ai-security-engineer-at-invoicecloud-inc-4471710527" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/product-security-specialist-at-baker-hughes-4498205388" title="Double-click to mark complete">
+                        <td><strong>Product Security Specialist</strong></td>
+                        <td>Baker Hughes</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Greater Hyderabad Area</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/product-security-specialist-at-baker-hughes-4498205388" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/sr-staff-product-security-engineer-psirt-at-servicenow-4498167716" title="Double-click to mark complete">
+                        <td><strong>Sr Staff Product Security Engineer, PSIRT</strong></td>
+                        <td>ServiceNow</td>
+                        <td><span class="score">★ 3.8</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/sr-staff-product-security-engineer-psirt-at-servicenow-4498167716" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/vulnerability-management-analyst-at-infosys-4481173686" title="Double-click to mark complete">
+                        <td><strong>Vulnerability Management Analyst</strong></td>
+                        <td>Infosys</td>
+                        <td><span class="score">★ 2.9</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/vulnerability-management-analyst-at-infosys-4481173686" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/product-security-specialist-at-fission-labs-4497196244" title="Double-click to mark complete">
+                        <td><strong>Product Security Specialist</strong></td>
+                        <td>Fission Labs</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/product-security-specialist-at-fission-labs-4497196244" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/oracle-cloud-security-consultant-at-alithya-4495725992" title="Double-click to mark complete">
+                        <td><strong>Oracle Cloud Security Consultant</strong></td>
+                        <td>Alithya</td>
+                        <td><span class="score">★ 4.0</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/oracle-cloud-security-consultant-at-alithya-4495725992" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/security-operations-senior-associate-applied-ai-at-jpmorganchase-4498149250" title="Double-click to mark complete">
+                        <td><strong>Security Operations Senior Associate - Applied AI</strong></td>
+                        <td>JPMorganChase</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/security-operations-senior-associate-applied-ai-at-jpmorganchase-4498149250" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/analyst-sap-and-bo-security-at-andrew-an-amphenol-company-4496992514" title="Double-click to mark complete">
+                        <td><strong>Analyst, SAP and BO Security</strong></td>
+                        <td>ANDREW an Amphenol company</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/analyst-sap-and-bo-security-at-andrew-an-amphenol-company-4496992514" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://in.linkedin.com/jobs/view/cyber-security-senior-advisor-ho-evernorth-at-evernorth-health-services-4490880519" title="Double-click to mark complete">
+                        <td><strong>Cyber Security Senior Advisor - HO - Evernorth</strong></td>
+                        <td>Evernorth Health Services</td>
+                        <td><span class="score">★ 3.4</span></td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cyber-security-senior-advisor-ho-evernorth-at-evernorth-health-services-4490880519" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/security-engineer-at-kinaxis-4481749738" title="Double-click to mark complete">
+                        <td><strong>Security Engineer</strong></td>
+                        <td>Kinaxis</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Ottawa, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/security-engineer-at-kinaxis-4481749738" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/security-engineer-at-kinaxis-4481753556" title="Double-click to mark complete">
+                        <td><strong>Security Engineer</strong></td>
+                        <td>Kinaxis</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Waterloo, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/security-engineer-at-kinaxis-4481753556" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/senior-security-engineer-at-legend-4498225806" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer</strong></td>
+                        <td>Legend</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Toronto, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-security-engineer-at-legend-4498225806" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/senior-secops-engineer-at-epiq-4497335836" title="Double-click to mark complete">
+                        <td><strong>Senior SecOps Engineer</strong></td>
+                        <td>Epiq</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Greater Toronto Area, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-secops-engineer-at-epiq-4497335836" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/staff-security-engineer-enterprise-security-at-servicenow-4498164778" title="Double-click to mark complete">
+                        <td><strong>Staff Security Engineer | Enterprise Security</strong></td>
+                        <td>ServiceNow</td>
+                        <td><span class="score">★ 3.8</span></td>
+                        <td><span class="badge">Toronto, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/staff-security-engineer-enterprise-security-at-servicenow-4498164778" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/senior-security-engineer-at-amyantek-4497892408" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer</strong></td>
+                        <td>Amyantek</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Greater Toronto and Hamilton Area, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-security-engineer-at-amyantek-4497892408" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/senior-security-platform-engineer-cloud-and-email-security-at-sunlife-4497100177" title="Double-click to mark complete">
+                        <td><strong>Senior Security Platform Engineer (Cloud and Email Security)</strong></td>
+                        <td>Sunlife</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Waterloo, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-security-platform-engineer-cloud-and-email-security-at-sunlife-4497100177" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/staff-security-engineer-security-engineering-at-servicenow-4498160868" title="Double-click to mark complete">
+                        <td><strong>Staff Security Engineer | Security Engineering</strong></td>
+                        <td>ServiceNow</td>
+                        <td><span class="score">★ 3.8</span></td>
+                        <td><span class="badge">Toronto, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/staff-security-engineer-security-engineering-at-servicenow-4498160868" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/software-engineer-security-cloud-at-ramp-4398587914" title="Double-click to mark complete">
+                        <td><strong>Software Engineer, Security, Cloud</strong></td>
+                        <td>Ramp</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Greater Toronto Area, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/software-engineer-security-cloud-at-ramp-4398587914" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/senior-security-platform-engineer-cloud-and-email-security-at-sunlife-4496995392" title="Double-click to mark complete">
+                        <td><strong>Senior Security Platform Engineer (Cloud and Email Security)</strong></td>
+                        <td>Sunlife</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">North York, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-security-platform-engineer-cloud-and-email-security-at-sunlife-4496995392" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/embedded-firmware-security-developer-d%C3%A9veloppeur-s%C3%A9curit%C3%A9-des-micrologiciels-embarqu%C3%A9s-at-dormakaba-4454920416" title="Double-click to mark complete">
+                        <td><strong>Embedded Firmware Security Developer/ Développeur sécurité des micrologiciels embarqués</strong></td>
+                        <td>dormakaba</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Montreal, Quebec, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/embedded-firmware-security-developer-d%C3%A9veloppeur-s%C3%A9curit%C3%A9-des-micrologiciels-embarqu%C3%A9s-at-dormakaba-4454920416" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/citrix-adc-security-infrastructure-engineer-at-quantum-world-technologies-inc-4498236159" title="Double-click to mark complete">
+                        <td><strong>Citrix ADC & Security Infrastructure Engineer</strong></td>
+                        <td>Quantum World Technologies Inc.</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Montreal, Quebec, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/citrix-adc-security-infrastructure-engineer-at-quantum-world-technologies-inc-4498236159" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/applied-ai-forward-deployed-engineer-cybersecurity-canada-at-mistral-4498255523" title="Double-click to mark complete">
+                        <td><strong>Applied AI, Forward Deployed Engineer - Cybersecurity (Canada)</strong></td>
+                        <td>Mistral</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Montreal, Quebec, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/applied-ai-forward-deployed-engineer-cybersecurity-canada-at-mistral-4498255523" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ca.linkedin.com/jobs/view/cyber-security-consultant-at-diverse-lynx-4497330573" title="Double-click to mark complete">
+                        <td><strong>Cyber Security Consultant</strong></td>
+                        <td>Diverse Lynx</td>
+                        <td><span class="score">★ 2.8</span></td>
+                        <td><span class="badge">North York, Ontario, Canada</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/cyber-security-consultant-at-diverse-lynx-4497330573" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/cloud-security-engineer-at-talenza-4495462221" title="Double-click to mark complete">
+                        <td><strong>Cloud Security Engineer</strong></td>
+                        <td>Talenza</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Sydney, New South Wales, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/cloud-security-engineer-at-talenza-4495462221" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/staff-security-engineer-product-cloud-at-upguard-4464150948" title="Double-click to mark complete">
+                        <td><strong>Staff Security Engineer (Product & Cloud)</strong></td>
+                        <td>UpGuard</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Sydney, New South Wales, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/staff-security-engineer-product-cloud-at-upguard-4464150948" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/senior-cybersecurity-engineer-application-control-at-westpac-group-4490086408" title="Double-click to mark complete">
+                        <td><strong>Senior Cybersecurity Engineer (Application Control)</strong></td>
+                        <td>Westpac Group</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Sydney, New South Wales, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/senior-cybersecurity-engineer-application-control-at-westpac-group-4490086408" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/senior-security-engineer-at-3columns-4497101842" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer</strong></td>
+                        <td>3Columns</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Sydney, New South Wales, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/senior-security-engineer-at-3columns-4497101842" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/security-engineer-at-nexon-asia-pacific-4495450127" title="Double-click to mark complete">
+                        <td><strong>Security Engineer</strong></td>
+                        <td>Nexon Asia Pacific</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/security-engineer-at-nexon-asia-pacific-4495450127" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/ot-network-security-engineer-at-hitachi-rail-4488513822" title="Double-click to mark complete">
+                        <td><strong>OT Network Security Engineer</strong></td>
+                        <td>Hitachi Rail</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Brisbane, Queensland, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/ot-network-security-engineer-at-hitachi-rail-4488513822" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/senior-security-engineer-at-mufg-pension-market-services-4498251312" title="Double-click to mark complete">
+                        <td><strong>Senior Security Engineer</strong></td>
+                        <td>MUFG Pension & Market Services</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Melbourne, Victoria, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/senior-security-engineer-at-mufg-pension-market-services-4498251312" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/agentic-ai-engineer-%E2%80%93-cyber-security-at-westpac-group-4490077645" title="Double-click to mark complete">
+                        <td><strong>Agentic AI Engineer – Cyber Security</strong></td>
+                        <td>Westpac Group</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Sydney, New South Wales, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/agentic-ai-engineer-%E2%80%93-cyber-security-at-westpac-group-4490077645" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/senior-software-engineer-security-%E2%80%93-platform-supply-chain-security-fully-remote-at-binance-4497102452" title="Double-click to mark complete">
+                        <td><strong>Senior Software Engineer (Security) – Platform & Supply Chain Security (Fully Remote)</strong></td>
+                        <td>Binance</td>
+                        <td><span class="score">★ 3.1</span></td>
+                        <td><span class="badge">Melbourne, Victoria, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/senior-software-engineer-security-%E2%80%93-platform-supply-chain-security-fully-remote-at-binance-4497102452" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://au.linkedin.com/jobs/view/cybersecurity-engineer-%E2%80%93-bluestaq-australia%E2%80%AF-at-bluestaq-australia-4496224912" title="Double-click to mark complete">
+                        <td><strong>Cybersecurity Engineer – Bluestaq Australia</strong></td>
+                        <td>Bluestaq Australia</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Canberra, Australian Capital Territory, Australia</span></td>
+                        <td><a href="https://au.linkedin.com/jobs/view/cybersecurity-engineer-%E2%80%93-bluestaq-australia%E2%80%AF-at-bluestaq-australia-4496224912" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/senior-application-security-engineer-at-unum-ireland-4489638836" title="Double-click to mark complete">
+                        <td><strong>Senior Application Security Engineer</strong></td>
+                        <td>Unum Ireland</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Carlow, County Carlow, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/senior-application-security-engineer-at-unum-ireland-4489638836" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/information-security-engineer-application-security-at-camunda-4488231965" title="Double-click to mark complete">
+                        <td><strong>Information Security Engineer - Application Security</strong></td>
+                        <td>Camunda</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">County Galway, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/information-security-engineer-application-security-at-camunda-4488231965" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/senior-cloud-security-engineer-at-acuity-4490037760" title="Double-click to mark complete">
+                        <td><strong>Senior Cloud Security Engineer</strong></td>
+                        <td>Acuity</td>
+                        <td><span class="score">★ 4.5</span></td>
+                        <td><span class="badge">Cork, County Cork, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/senior-cloud-security-engineer-at-acuity-4490037760" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/it-ot-cyber-security-engineer-at-simotech-4498144289" title="Double-click to mark complete">
+                        <td><strong>IT/OT Cyber Security Engineer</strong></td>
+                        <td>SimoTech</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Cork, County Cork, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/it-ot-cyber-security-engineer-at-simotech-4498144289" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/cyber-threat-operations-engineer-at-strategic-staffing-solutions-4498168235" title="Double-click to mark complete">
+                        <td><strong>Cyber Threat Operations Engineer</strong></td>
+                        <td>Strategic Staffing Solutions</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Dublin, County Dublin, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/cyber-threat-operations-engineer-at-strategic-staffing-solutions-4498168235" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/principal-software-engineer-java-security-elasticsearch-at-elastic-4497849352" title="Double-click to mark complete">
+                        <td><strong>Principal Software Engineer (Java) - Security - Elasticsearch</strong></td>
+                        <td>Elastic</td>
+                        <td><span class="score">★ 4.1</span></td>
+                        <td><span class="badge">Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/principal-software-engineer-java-security-elasticsearch-at-elastic-4497849352" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/application-security-engineer-at-nicoll-curtin-4497195455" title="Double-click to mark complete">
+                        <td><strong>Application Security Engineer</strong></td>
+                        <td>Nicoll Curtin</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Galway, County Galway, Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/application-security-engineer-at-nicoll-curtin-4497195455" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ie.linkedin.com/jobs/view/principal-software-developer-java-security-elasticsearch-at-elastic-4497847379" title="Double-click to mark complete">
+                        <td><strong>Principal Software Developer (Java) - Security - Elasticsearch</strong></td>
+                        <td>Elastic</td>
+                        <td><span class="score">★ 4.1</span></td>
+                        <td><span class="badge">Ireland</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/principal-software-developer-java-security-elasticsearch-at-elastic-4497847379" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://jp.linkedin.com/jobs/view/%E3%82%B7%E3%83%8B%E3%82%A2-%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%BC%EF%BC%86%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3-%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2-senior-security-exposure-architecture-engineer-at-sony-interactive-entertainment-4472502266" title="Double-click to mark complete">
+                        <td><strong>シニア セキュリティエクスポージャー＆アーキテクチャ エンジニア/Senior Security Exposure & Architecture Engineer</strong></td>
+                        <td>Sony Interactive Entertainment</td>
+                        <td><span class="score">★ 3.7</span></td>
+                        <td><span class="badge">Tokyo, Japan</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E3%82%B7%E3%83%8B%E3%82%A2-%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%BC%EF%BC%86%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3-%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2-senior-security-exposure-architecture-engineer-at-sony-interactive-entertainment-4472502266" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://jp.linkedin.com/jobs/view/cybersecurity-consultant-at-hewlett-packard-enterprise-4498216793" title="Double-click to mark complete">
+                        <td><strong>Cybersecurity Consultant</strong></td>
+                        <td>Hewlett Packard Enterprise</td>
+                        <td><span class="score">★ 3.5</span></td>
+                        <td><span class="badge">Nishitokyo, Tokyo, Japan</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/cybersecurity-consultant-at-hewlett-packard-enterprise-4498216793" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://jp.linkedin.com/jobs/view/cyber-security-specialist-at-nucleus-software-4497120073" title="Double-click to mark complete">
+                        <td><strong>Cyber Security Specialist</strong></td>
+                        <td>Nucleus Software</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Tokyo, Japan</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/cyber-security-specialist-at-nucleus-software-4497120073" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ae.linkedin.com/jobs/view/ot-cyber-security-engineer-at-whizz-hr-4498158280" title="Double-click to mark complete">
+                        <td><strong>OT Cyber Security Engineer</strong></td>
+                        <td>Whizz HR</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Dubai, United Arab Emirates</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/ot-cyber-security-engineer-at-whizz-hr-4498158280" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ae.linkedin.com/jobs/view/cyber-security-architect-engineer-i-uae-national-only-at-honeywell-technologies-4490305782" title="Double-click to mark complete">
+                        <td><strong>Cyber Security Architect/Engineer I - UAE National Only</strong></td>
+                        <td>Honeywell Technologies</td>
+                        <td><span class="score">★ 2.8</span></td>
+                        <td><span class="badge">Dubai, Dubai, United Arab Emirates</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/cyber-security-architect-engineer-i-uae-national-only-at-honeywell-technologies-4490305782" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ae.linkedin.com/jobs/view/lead-iot-security-test-engineer-at-dyson-4489942125" title="Double-click to mark complete">
+                        <td><strong>Lead IoT Security Test Engineer</strong></td>
+                        <td>Dyson</td>
+                        <td><span class="score">★ 2.4</span></td>
+                        <td><span class="badge">Dubai, Dubai, United Arab Emirates</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/lead-iot-security-test-engineer-at-dyson-4489942125" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ae.linkedin.com/jobs/view/security-architect-at-tandem-interim-4495469252" title="Double-click to mark complete">
+                        <td><strong>Security Architect</strong></td>
+                        <td>Tandem Interim</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/security-architect-at-tandem-interim-4495469252" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://ae.linkedin.com/jobs/view/mea-tendering-cybersecurity-regional-sme-at-schneider-electric-4497323552" title="Double-click to mark complete">
+                        <td><strong>MEA Tendering Cybersecurity Regional SME</strong></td>
+                        <td>Schneider Electric</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">United Arab Emirates</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/mea-tendering-cybersecurity-regional-sme-at-schneider-electric-4497323552" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://nz.linkedin.com/jobs/view/senior-software-engineer-security-%E2%80%93-platform-supply-chain-security-fully-remote-at-binance-4496998709" title="Double-click to mark complete">
+                        <td><strong>Senior Software Engineer (Security) – Platform & Supply Chain Security (Fully Remote)</strong></td>
+                        <td>Binance</td>
+                        <td><span class="score">★ 3.1</span></td>
+                        <td><span class="badge">New Zealand</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/senior-software-engineer-security-%E2%80%93-platform-supply-chain-security-fully-remote-at-binance-4496998709" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://nz.linkedin.com/jobs/view/security-specialist-%E2%80%93-infrastructure-chapter-%E2%80%93-microsoft-365-at-asb-bank-4495464799" title="Double-click to mark complete">
+                        <td><strong>Security Specialist – Infrastructure Chapter – Microsoft 365</strong></td>
+                        <td>ASB Bank</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Auckland, New Zealand</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/security-specialist-%E2%80%93-infrastructure-chapter-%E2%80%93-microsoft-365-at-asb-bank-4495464799" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr data-job-key="https://nz.linkedin.com/jobs/view/senior-cybersecurity-architect-microsoft-purview-at-defend-4495555960" title="Double-click to mark complete">
+                        <td><strong>Senior Cybersecurity Architect | Microsoft Purview</strong></td>
+                        <td>DEFEND</td>
+                        <td><span class="score">N/A</span></td>
+                        <td><span class="badge">Christchurch, Canterbury, New Zealand</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/senior-cybersecurity-architect-microsoft-purview-at-defend-4495555960" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: DISCARDED JOBS -->
+        <div id="discardedTab" style="display: none;">
+            <p style="color:#94a3b8; font-size:0.9rem">Roles excluded because title lacks security, vulnerability, red team, or threat (e.g. Solutions Architect, generic Software Engineer).</p>
+            <div class="table-scroll">
+            <table id="discardedTable">
+                <thead>
+                    <tr>
+                        <th>Filtered Job Title
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('discardedTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Company
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('discardedTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Location
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('discardedTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Exclusion Reason
+                            <div class="col-filter-box">
+                                <input type="text" class="col-search" placeholder="Search..." oninput="filterTable('discardedTable')">
+                                <div class="ms-wrap">
+                                    <button type="button" class="ms-toggle" onclick="toggleMulti(this)">All values</button>
+                                    <div class="ms-panel"></div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr>
+                        <td><strong>Privilege Access Management Engineer, Identity Management</strong></td>
+                        <td>Astellas Pharma</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/privilege-access-management-engineer-identity-management-at-astellas-pharma-4490004759" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Lead Identity Engineer - SailPoint IIQ</strong></td>
+                        <td>Simeio</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/lead-identity-engineer-sailpoint-iiq-at-simeio-4498238484" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Microsoft Sentinel</strong></td>
+                        <td>Wipro</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/microsoft-sentinel-at-wipro-4498175273" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>SASE Firewall SW Developer</strong></td>
+                        <td>NETGEAR</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/sase-firewall-sw-developer-at-netgear-4476719052" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Attack Surface Management (ASM)</strong></td>
+                        <td>Unisys</td>
+                        <td><span class="badge">Bengaluru East, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/attack-surface-management-asm-at-unisys-4498185079" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Engineer</strong></td>
+                        <td>HID</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/software-engineer-at-hid-4488209705" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Infrastructure Engineer – Intune/Shell Scripting/End User Compute</strong></td>
+                        <td>Wells Fargo</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-infrastructure-engineer-%E2%80%93-intune-shell-scripting-end-user-compute-at-wells-fargo-4498199796" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior IT Infrastructure & Systems Engineering - AWS</strong></td>
+                        <td>RingCentral</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-it-infrastructure-systems-engineering-aws-at-ringcentral-4484817604" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal Software Engineer - Fullstack</strong></td>
+                        <td>DigiCert</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-software-engineer-fullstack-at-digicert-4497136236" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Identity Access Management Operations and Engineering Manager</strong></td>
+                        <td>StoneX Group Inc.</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/identity-access-management-operations-and-engineering-manager-at-stonex-group-inc-4466964619" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>ServiceNow Developer(VR Module)</strong></td>
+                        <td>WillWare Technologies</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/servicenow-developer-vr-module-at-willware-technologies-4498155278" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Cloud Network Engineer</strong></td>
+                        <td>Aviatrix</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-cloud-network-engineer-at-aviatrix-4494483764" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>HPC Systems Engineer, Linux Patching and Platform Reliability</strong></td>
+                        <td>Ampere</td>
+                        <td><span class="badge">Bangalore Rural, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/hpc-systems-engineer-linux-patching-and-platform-reliability-at-ampere-4489984355" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Customer Journey Labs Software Engineer - BA4</strong></td>
+                        <td>Barclays</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/customer-journey-labs-software-engineer-ba4-at-barclays-4495714236" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Cloud Network Engineer</strong></td>
+                        <td>TekWissen India</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cloud-network-engineer-at-tekwissen-india-4498229176" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Cloud Engineer</strong></td>
+                        <td>Scoutit</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cloud-engineer-at-scoutit-4497138114" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Site Reliability Engineer - On-Prem (4 to 8 Years)</strong></td>
+                        <td>PhonePe</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/site-reliability-engineer-on-prem-4-to-8-years-at-phonepe-4478976821" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>SOC L3 Analyst</strong></td>
+                        <td>Capgemini</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/soc-l3-analyst-at-capgemini-4498107611" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Sr IT Developer I- Sr. Platform Engineer</strong></td>
+                        <td>Novo Nordisk</td>
+                        <td><span class="badge">Bengaluru East, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/sr-it-developer-i-sr-platform-engineer-at-novo-nordisk-4495475440" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Cloud Ops Engineer (Cloud, Devops & Kubernetes)</strong></td>
+                        <td>Motorola Solutions</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-cloud-ops-engineer-cloud-devops-kubernetes-at-motorola-solutions-4482062909" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior AWS Cloud Engineer</strong></td>
+                        <td>Neev</td>
+                        <td><span class="badge">Bengaluru, Karnataka, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-aws-cloud-engineer-at-neev-4497132078" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Data Protection Engineer</strong></td>
+                        <td>Experian</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-data-protection-engineer-at-experian-4489958944" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Lead/Senior Engineer - Static Analysis & Agentic AI</strong></td>
+                        <td>Qualcomm</td>
+                        <td><span class="badge">Greater Hyderabad Area</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-lead-senior-engineer-static-analysis-agentic-ai-at-qualcomm-4489011458" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal IAM Engineer</strong></td>
+                        <td>Providence India</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-iam-engineer-at-providence-india-4482461978" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Patch & Automation Engineer</strong></td>
+                        <td>Infosys</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/patch-automation-engineer-at-infosys-4471593988" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>IAM Engineer 2</strong></td>
+                        <td>Providence India</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/iam-engineer-2-at-providence-india-4482466858" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Secure Network Engineer(WAN & Firewall)</strong></td>
+                        <td>Rohde & Schwarz</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/secure-network-engineer-wan-firewall-at-rohde-schwarz-4495697643" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Group Senior Infrastructure Engineer</strong></td>
+                        <td>DP World</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/group-senior-infrastructure-engineer-at-dp-world-4490340075" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Analyst II-Cyber Defense</strong></td>
+                        <td>Invesco</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/analyst-ii-cyber-defense-at-invesco-4464334290" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Windows Infrastructure Design Engineer (L3/L3.5)</strong></td>
+                        <td>Keyloop</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-windows-infrastructure-design-engineer-l3-l3-5-at-keyloop-4489990201" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Azure DevOps Engineer</strong></td>
+                        <td>Blumetra Solutions</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-azure-devops-engineer-at-blumetra-solutions-4497169700" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Cloud Engineer</strong></td>
+                        <td>Keyloop</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cloud-engineer-at-keyloop-4489985328" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Azure AI Platform Engineer</strong></td>
+                        <td>IPolarity</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/azure-ai-platform-engineer-at-ipolarity-4497136297" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior FDE Engineer</strong></td>
+                        <td>Milestone Technologies, Inc.</td>
+                        <td><span class="badge">Greater Hyderabad Area</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-fde-engineer-at-milestone-technologies-inc-4471761832" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Staff AI Platform Engineer</strong></td>
+                        <td>ServiceNow</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/staff-ai-platform-engineer-at-servicenow-4498171632" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal Forward Deployed Engineer</strong></td>
+                        <td>Nasuni</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-forward-deployed-engineer-at-nasuni-4489985244" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Lead Software Engineer - Java/Python Full stack</strong></td>
+                        <td>JPMorganChase</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/lead-software-engineer-java-python-full-stack-at-jpmorganchase-4498137595" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>IT Operation Lead</strong></td>
+                        <td>H1</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/it-operation-lead-at-h1-4498215447" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Global Endpoint Engineer (Deployment & Operations)</strong></td>
+                        <td>Foundever</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/global-endpoint-engineer-deployment-operations-at-foundever-4465849063" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior IT Systems Engineer</strong></td>
+                        <td>Matillion</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-it-systems-engineer-at-matillion-4498158953" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>DevOps Architect</strong></td>
+                        <td>F5</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/devops-architect-at-f5-4498106719" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Specialist - System Management</strong></td>
+                        <td>LTM</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/specialist-system-management-at-ltm-4495465913" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Intune and SCCM Engineer / EUC Engineer</strong></td>
+                        <td>ConglomerateIT</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/intune-and-sccm-engineer-euc-engineer-at-conglomerateit-4498104966" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>AI Research Intern</strong></td>
+                        <td>Proofpoint</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/ai-research-intern-at-proofpoint-4498222478" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Storage And Backup Administrator - L2</strong></td>
+                        <td>SHI Solutions India Pvt. Ltd.</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/storage-and-backup-administrator-l2-at-shi-solutions-india-pvt-ltd-4498236143" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Custom Software Engineer</strong></td>
+                        <td>Accenture in India</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/custom-software-engineer-at-accenture-in-india-4498150150" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Machine Learning Engineer</strong></td>
+                        <td>Cisco</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/machine-learning-engineer-at-cisco-4490318721" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Engineer III - Golang & React | AWS</strong></td>
+                        <td>Avenue Code</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/software-engineer-iii-golang-react-aws-at-avenue-code-4486314422" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal Software Development Engineer</strong></td>
+                        <td>F5</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/principal-software-development-engineer-at-f5-4465031782" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Network Engineer_106789</strong></td>
+                        <td>MyCareernet</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/network-engineer-106789-at-mycareernet-4495458860" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Systems and backend engineer</strong></td>
+                        <td>8th Element</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-systems-and-backend-engineer-at-8th-element-4497112731" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>VDI Infrastructure Engineer - Hyderabad - Contract Opportunity</strong></td>
+                        <td>World Wide Technology</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/vdi-infrastructure-engineer-hyderabad-contract-opportunity-at-world-wide-technology-4469739045" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Platform Software Engineer</strong></td>
+                        <td>Oracle</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-platform-software-engineer-at-oracle-4495716424" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Cloud Support Engineer</strong></td>
+                        <td>Oracle</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/cloud-support-engineer-at-oracle-4488533961" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Site Reliability Engineer</strong></td>
+                        <td>FactSet</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/site-reliability-engineer-at-factset-4479490671" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>AI Observability Lead</strong></td>
+                        <td>Fujitsu</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/ai-observability-lead-at-fujitsu-4498143884" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>GMS-Staff-SSO-MFA</strong></td>
+                        <td>EY</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/gms-staff-sso-mfa-at-ey-4497196222" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>GMS-Manager-NGSIEM-Tech Ops</strong></td>
+                        <td>EY</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/gms-manager-ngsiem-tech-ops-at-ey-4495702586" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>AWS Network Engineer</strong></td>
+                        <td>Infosys</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/aws-network-engineer-at-infosys-4471997627" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Software Engineering Github - Billing</strong></td>
+                        <td>Microsoft</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-software-engineering-github-billing-at-microsoft-4498185084" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>AWS Network Engineer</strong></td>
+                        <td>Infosys</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/aws-network-engineer-at-infosys-4489066766" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Development Engineer II, Unified Auth SDK</strong></td>
+                        <td>Amazon</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/software-development-engineer-ii-unified-auth-sdk-at-amazon-4473228919" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Specialist Software Engineer</strong></td>
+                        <td>Amgen</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/specialist-software-engineer-at-amgen-4490321233" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Software Engineer</strong></td>
+                        <td>Microsoft</td>
+                        <td><span class="badge">Hyderabad, Telangana, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-software-engineer-at-microsoft-4498184044" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Urgent req- CGEMJP00365028- Coop- PostgreSQL -Hyderabad</strong></td>
+                        <td>People Prime Worldwide</td>
+                        <td><span class="badge">Greater Coimbatore Area</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/urgent-req-cgemjp00365028-coop-postgresql-hyderabad-at-people-prime-worldwide-4498214700" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior DevOps Engineer</strong></td>
+                        <td>Foxsense Innovations</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/senior-devops-engineer-at-foxsense-innovations-4497190058" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Engineer (AI Training)</strong></td>
+                        <td>Alignerr</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/software-engineer-ai-training-at-alignerr-4497882820" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Lead Engineer - Cloud - OTA / FOTA</strong></td>
+                        <td>Mahindra and Mahindra Limited [Automotive and Farm Equipment Business]</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/lead-engineer-cloud-ota-fota-at-mahindra-and-mahindra-limited-automotive-and-farm-equipment-business-4497125907" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>AI Technical Architect</strong></td>
+                        <td>NovintiX</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/ai-technical-architect-at-novintix-4491494764" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Python Developer</strong></td>
+                        <td>Talentgigs</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/python-developer-at-talentgigs-4497109702" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>DevOps Engineer</strong></td>
+                        <td>Talentgigs</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/devops-engineer-at-talentgigs-4497126156" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Engineer (AI Training)</strong></td>
+                        <td>Alignerr</td>
+                        <td><span class="badge">Coimbatore, Tamil Nadu, India</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://in.linkedin.com/jobs/view/software-engineer-ai-training-at-alignerr-4497898594" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Sr. Engineer - Automation, Falcon Complete (Remote, CAN)</strong></td>
+                        <td>CrowdStrike</td>
+                        <td><span class="badge">Greater Calgary Metropolitan Area</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/sr-engineer-automation-falcon-complete-remote-can-at-crowdstrike-4478988052" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Engineer I</strong></td>
+                        <td>TD</td>
+                        <td><span class="badge">Greater Toronto Area, Canada</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/engineer-i-at-td-4497846968" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal(e), Ingénierie de la Cybersécurité</strong></td>
+                        <td>Intact</td>
+                        <td><span class="badge">Toronto, Ontario, Canada</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/principal-e-ing%C3%A9nierie-de-la-cybers%C3%A9curit%C3%A9-at-intact-4427200633" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Cloud IAM Engineer (Microsoft Entra ID & AWS)</strong></td>
+                        <td>UST</td>
+                        <td><span class="badge">Ontario, Canada</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-cloud-iam-engineer-microsoft-entra-id-aws-at-ust-4479463802" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Principal Software Developer, AI Safety</strong></td>
+                        <td>Autodesk</td>
+                        <td><span class="badge">Toronto, Ontario, Canada</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/principal-software-developer-ai-safety-at-autodesk-4496937594" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Consultant, Detection Engineering and AI Automation</strong></td>
+                        <td>BDO Canada</td>
+                        <td><span class="badge">Ottawa, Ontario, Canada</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ca.linkedin.com/jobs/view/senior-consultant-detection-engineering-and-ai-automation-at-bdo-canada-4496363762" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>IAM Engineer with PAM</strong></td>
+                        <td>Dexian Europe</td>
+                        <td><span class="badge">Dublin, County Dublin, Ireland</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/iam-engineer-with-pam-at-dexian-europe-4492132322" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Sr. Automation Engineer (Remote)</strong></td>
+                        <td>CrowdStrike</td>
+                        <td><span class="badge">Greater Dublin</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ie.linkedin.com/jobs/view/sr-automation-engineer-remote-at-crowdstrike-4488234896" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>【在宅勤務可】セキュリティコンサルタント・エンジニア※東証プライム上場／自社製品保有【CSIG】</strong></td>
+                        <td>doda (デューダ)</td>
+                        <td><span class="badge">Tokyo, Tokyo, Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E3%80%90%E5%9C%A8%E5%AE%85%E5%8B%A4%E5%8B%99%E5%8F%AF%E3%80%91%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%82%B3%E3%83%B3%E3%82%B5%E3%83%AB%E3%82%BF%E3%83%B3%E3%83%88%E3%83%BB%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E2%80%BB%E6%9D%B1%E8%A8%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%83%A0%E4%B8%8A%E5%A0%B4%EF%BC%8F%E8%87%AA%E7%A4%BE%E8%A3%BD%E5%93%81%E4%BF%9D%E6%9C%89%E3%80%90csig%E3%80%91-at-doda-%E3%83%87%E3%83%A5%E3%83%BC%E3%83%80-4498212370" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>プロダクトエンジニア◆セキュリティ評価プラットフォームVisionalグループ◆リモート可</strong></td>
+                        <td>doda (デューダ)</td>
+                        <td><span class="badge">Tokyo, Tokyo, Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%83%88%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E2%97%86%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E8%A9%95%E4%BE%A1%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0visional%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E2%97%86%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E5%8F%AF-at-doda-%E3%83%87%E3%83%A5%E3%83%BC%E3%83%80-4498212295" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Penetration Testing Advisor</strong></td>
+                        <td>Sophos</td>
+                        <td><span class="badge">Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/penetration-testing-advisor-at-sophos-4497100559" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>【Z_04】シニアエキスパート（クラウドセキュリティ）</strong></td>
+                        <td>Digital Agency, Government of Japan</td>
+                        <td><span class="badge">Tokyo, Tokyo, Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E3%80%90z-04%E3%80%91%E3%82%B7%E3%83%8B%E3%82%A2%E3%82%A8%E3%82%AD%E3%82%B9%E3%83%91%E3%83%BC%E3%83%88%EF%BC%88%E3%82%AF%E3%83%A9%E3%82%A6%E3%83%89%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%EF%BC%89-at-digital-agency-government-of-japan-4480003308" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>シニアソフトウェアエンジニア</strong></td>
+                        <td>NodeX</td>
+                        <td><span class="badge">Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E3%82%B7%E3%83%8B%E3%82%A2%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2-at-nodex-4497121431" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>生成AIを活用したアプリケーション脆弱性スキャンの技術検証支援</strong></td>
+                        <td>Nexus Corporation</td>
+                        <td><span class="badge">Tokyo, Tokyo, Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E7%94%9F%E6%88%90ai%E3%82%92%E6%B4%BB%E7%94%A8%E3%81%97%E3%81%9F%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%84%86%E5%BC%B1%E6%80%A7%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%B3%E3%81%AE%E6%8A%80%E8%A1%93%E6%A4%9C%E8%A8%BC%E6%94%AF%E6%8F%B4-at-nexus-corporation-4490322014" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>大規模認証・EC基盤を支えるシニアバックエンドエンジニア</strong></td>
+                        <td>Michael Page</td>
+                        <td><span class="badge">Japan</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://jp.linkedin.com/jobs/view/%E5%A4%A7%E8%A6%8F%E6%A8%A1%E8%AA%8D%E8%A8%BC%E3%83%BBec%E5%9F%BA%E7%9B%A4%E3%82%92%E6%94%AF%E3%81%88%E3%82%8B%E3%82%B7%E3%83%8B%E3%82%A2%E3%83%90%E3%83%83%E3%82%AF%E3%82%A8%E3%83%B3%E3%83%89%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2-at-michael-page-4498131758" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior PKI & Certificate Lifecycle Management (CLM) Engineer</strong></td>
+                        <td>Zippy Talent Recruitment Agency Dubai</td>
+                        <td><span class="badge">Dubai, United Arab Emirates</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/senior-pki-certificate-lifecycle-management-clm-engineer-at-zippy-talent-recruitment-agency-dubai-4495459568" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Senior Data Enablement Engineer</strong></td>
+                        <td>Humankind Global Recruitment</td>
+                        <td><span class="badge">Dubai, Dubai, United Arab Emirates</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/senior-data-enablement-engineer-at-humankind-global-recruitment-4495472862" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Firewall Engineer</strong></td>
+                        <td>Digital Links Inc</td>
+                        <td><span class="badge">Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/firewall-engineer-at-digital-links-inc-4498117938" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Infrastructure and Platform Engineer</strong></td>
+                        <td>Tandem Interim</td>
+                        <td><span class="badge">Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/infrastructure-and-platform-engineer-at-tandem-interim-4495467250" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Substation Automation SME (Subject Matter Expert) Engineer</strong></td>
+                        <td>Omterra</td>
+                        <td><span class="badge">Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://ae.linkedin.com/jobs/view/substation-automation-sme-subject-matter-expert-engineer-at-omterra-4497136395" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Platform Engineer – AWS</strong></td>
+                        <td>ASB Bank</td>
+                        <td><span class="badge">Auckland, New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/platform-engineer-%E2%80%93-aws-at-asb-bank-4495449624" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Full Stack Software Engineer</strong></td>
+                        <td>Xe.com</td>
+                        <td><span class="badge">Christchurch, Canterbury, New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/full-stack-software-engineer-at-xe-com-4498132613" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Software Engineer | Remote</strong></td>
+                        <td>Crossing Hurdles</td>
+                        <td><span class="badge">New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/software-engineer-remote-at-crossing-hurdles-4488688935" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Founding Platform Engineer — Technical Lead (Equity)</strong></td>
+                        <td>Unyceet</td>
+                        <td><span class="badge">Auckland, Auckland, New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/founding-platform-engineer-%E2%80%94-technical-lead-equity-at-unyceet-4498231670" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Full Stack Engineer | Remote</strong></td>
+                        <td>Crossing Hurdles</td>
+                        <td><span class="badge">New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/full-stack-engineer-remote-at-crossing-hurdles-4489006189" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Full Stack Software Engineer-Remote</strong></td>
+                        <td>YO HR Consultancy</td>
+                        <td><span class="badge">New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/full-stack-software-engineer-remote-at-yo-hr-consultancy-4493493617" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>SOC Analyst</strong></td>
+                        <td>UBQ.io</td>
+                        <td><span class="badge">New Zealand</span></td>
+                        <td><span class="badge-danger">Title missing security/vulnerability/red team/threat keyword</span></td>
+                        <td><a href="https://nz.linkedin.com/jobs/view/soc-analyst-at-ubq-io-4487487936" target="_blank">View Job &rarr;</a></td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <script>
+            const jobHistory = (() => {
+                const el = document.getElementById('job-history');
+                if (!el) return null;
+                try { return JSON.parse(el.textContent || '{}'); } catch (e) { return {}; }
+            })();
+
+            const COMPLETED_KEY = 'sjt-completed';
+            const COMPLETED_FILTER_KEY = 'sjt-completed-filter';
+
+            function loadCompleted() {
+                try {
+                    const raw = localStorage.getItem(COMPLETED_KEY);
+                    if (!raw) return {};
+                    const data = JSON.parse(raw);
+                    return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveCompleted(map) {
+                try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(map)); } catch (e) {}
+            }
+
+            function loadCompletedFilter() {
+                try {
+                    const mode = localStorage.getItem(COMPLETED_FILTER_KEY);
+                    return (mode === 'completed' || mode === 'both' || mode === 'incomplete') ? mode : 'incomplete';
+                } catch (e) {
+                    return 'incomplete';
+                }
+            }
+
+            function persistCompletedFilter(mode) {
+                try { localStorage.setItem(COMPLETED_FILTER_KEY, mode); } catch (e) {}
+            }
+
+            function currentCompletedFilter() {
+                const pressed = document.querySelector('#completedFilter [aria-pressed="true"]');
+                const mode = pressed && pressed.getAttribute('data-mode');
+                return (mode === 'completed' || mode === 'both' || mode === 'incomplete') ? mode : 'incomplete';
+            }
+
+            function paintCompleted() {
+                const map = loadCompleted();
+                const table = document.getElementById('jobsTable');
+                if (!table) return;
+                tableRows(table).forEach(row => {
+                    const key = row.getAttribute('data-job-key') || '';
+                    const done = !!(key && map[key]);
+                    row.classList.toggle('completed', done);
+                    row.title = done ? 'Double-click to mark incomplete' : 'Double-click to mark complete';
+                    let badge = row.querySelector('.done-badge');
+                    if (done && !badge) {
+                        const strong = row.querySelector('strong');
+                        if (strong) {
+                            badge = document.createElement('span');
+                            badge.className = 'done-badge';
+                            badge.textContent = 'Done';
+                            strong.insertAdjacentElement('afterend', badge);
+                        }
+                    } else if (!done && badge) {
+                        badge.remove();
+                    }
+                });
+            }
+
+            function setCompletedFilter(mode) {
+                const wrap = document.getElementById('completedFilter');
+                if (!wrap) return;
+                wrap.querySelectorAll('.completed-chip').forEach(btn => {
+                    btn.setAttribute('aria-pressed', btn.getAttribute('data-mode') === mode ? 'true' : 'false');
+                });
+                persistCompletedFilter(mode);
+                filterTable('jobsTable');
+            }
+
+            function initCompletedFilter() {
+                const wrap = document.getElementById('completedFilter');
+                if (!wrap) return;
+                const mode = loadCompletedFilter();
+                wrap.querySelectorAll('.completed-chip').forEach(btn => {
+                    btn.setAttribute('aria-pressed', btn.getAttribute('data-mode') === mode ? 'true' : 'false');
+                    btn.addEventListener('click', () => setCompletedFilter(btn.getAttribute('data-mode')));
+                });
+            }
+
+            function initCompletedToggle() {
+                const tbody = document.querySelector('#jobsTable tbody');
+                if (!tbody || tbody.dataset.completeBound) return;
+                tbody.dataset.completeBound = '1';
+                tbody.addEventListener('dblclick', event => {
+                    if (event.target.closest('a')) return;
+                    const row = event.target.closest('tr');
+                    if (!row) return;
+                    const key = row.getAttribute('data-job-key') || '';
+                    if (!key) return;
+                    const map = loadCompleted();
+                    if (map[key]) delete map[key];
+                    else map[key] = true;
+                    saveCompleted(map);
+                    paintCompleted();
+                    filterTable('jobsTable');
+                });
+            }
+
+            function cellText(cell) {
+                if (!cell) return '';
+                const strong = cell.querySelector('strong');
+                const source = strong || cell;
+                return (source.innerText || '').replace(/\s+/g, ' ').trim();
+            }
+
+            function switchTab(tabId, btn) {
+                document.getElementById('activeTab').style.display = tabId === 'activeTab' ? 'block' : 'none';
+                document.getElementById('discardedTab').style.display = tabId === 'discardedTab' ? 'block' : 'none';
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+
+            function toggleMulti(btn) {
+                const wrap = btn.closest('.ms-wrap');
+                document.querySelectorAll('.ms-wrap.open').forEach(w => {
+                    if (w !== wrap) w.classList.remove('open');
+                });
+                wrap.classList.toggle('open');
+            }
+
+            function tableRows(table) {
+                return Array.from(table.querySelectorAll('tbody tr')).filter(row => row.cells.length > 1);
+            }
+
+            function currentFilterMode(box) {
+                return box.dataset.filterMode === 'exclude' ? 'exclude' : 'include';
+            }
+
+            function ensureFilterMode(box, tableId) {
+                if (box.querySelector('.ms-mode')) return;
+                const modeBar = document.createElement('div');
+                modeBar.className = 'ms-mode';
+                ['include', 'exclude'].forEach(name => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'ms-mode-btn' + (name === 'include' ? ' active' : '');
+                    btn.setAttribute('data-mode', name);
+                    btn.textContent = name === 'include' ? 'Include' : 'Exclude';
+                    btn.addEventListener('click', () => {
+                        box.dataset.filterMode = name;
+                        modeBar.querySelectorAll('.ms-mode-btn').forEach(b => {
+                            b.classList.toggle('active', b.getAttribute('data-mode') === name);
+                        });
+                        const wrap = box.querySelector('.ms-wrap');
+                        if (wrap) wrap.classList.toggle('exclude', name === 'exclude');
+                        filterTable(tableId);
+                    });
+                    modeBar.appendChild(btn);
+                });
+                const wrap = box.querySelector('.ms-wrap');
+                box.insertBefore(modeBar, wrap);
+            }
+
+            function initFilters(tableId) {
+                const table = document.getElementById(tableId);
+                if (!table) return;
+                const rows = tableRows(table);
+                table.querySelectorAll('thead th').forEach((th, col) => {
+                    const box = th.querySelector('.col-filter-box');
+                    if (!box) return;
+                    ensureFilterMode(box, tableId);
+                    const panel = box.querySelector('.ms-panel');
+                    panel.innerHTML = '';
+                    const values = Array.from(new Set(rows.map(row => cellText(row.cells[col])).filter(Boolean)))
+                        .sort((a, b) => a.localeCompare(b));
+                    values.forEach(value => {
+                        const label = document.createElement('label');
+                        label.className = 'ms-option';
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.value = value;
+                        checkbox.addEventListener('change', () => filterTable(tableId));
+                        const span = document.createElement('span');
+                        span.textContent = value;
+                        label.appendChild(checkbox);
+                        label.appendChild(span);
+                        panel.appendChild(label);
+                    });
+                });
+            }
+
+            function filterTable(tableId) {
+                const table = document.getElementById(tableId);
+                if (!table) return;
+                const specs = [];
+                table.querySelectorAll('thead th').forEach((th, col) => {
+                    const box = th.querySelector('.col-filter-box');
+                    if (!box) return;
+                    const query = (box.querySelector('.col-search').value || '').trim().toLowerCase();
+                    const selected = Array.from(box.querySelectorAll('.ms-panel input:checked')).map(input => input.value);
+                    const mode = currentFilterMode(box);
+                    const toggle = box.querySelector('.ms-toggle');
+                    const wrap = box.querySelector('.ms-wrap');
+                    if (wrap) wrap.classList.toggle('exclude', mode === 'exclude');
+                    if (selected.length) {
+                        toggle.textContent = selected.length + (mode === 'exclude' ? ' excluded' : ' selected');
+                    } else {
+                        toggle.textContent = mode === 'exclude' ? 'Exclude none' : 'All values';
+                    }
+                    specs.push({ col, query, selected, mode });
+                });
+                const completedMode = tableId === 'jobsTable' ? currentCompletedFilter() : 'both';
+                tableRows(table).forEach(row => {
+                    let show = specs.every(spec => {
+                        const text = cellText(row.cells[spec.col]);
+                        if (spec.query && !text.toLowerCase().includes(spec.query)) return false;
+                        if (spec.selected.length) {
+                            const hit = spec.selected.includes(text);
+                            if (spec.mode === 'exclude' ? hit : !hit) return false;
+                        }
+                        return true;
+                    });
+                    if (completedMode !== 'both') {
+                        const isCompleted = row.classList.contains('completed');
+                        if (completedMode === 'incomplete' && isCompleted) show = false;
+                        if (completedMode === 'completed' && !isCompleted) show = false;
+                    }
+                    row.style.display = show ? '' : 'none';
+                });
+            }
+
+            function escapeHtml(value) {
+                return String(value || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function getSelectedDates() {
+                return Array.from(document.querySelectorAll('.date-chip[aria-pressed="true"]'))
+                    .map(btn => btn.getAttribute('data-date'))
+                    .filter(Boolean)
+                    .sort()
+                    .reverse();
+            }
+
+            function mergeJobs(history, dates, key) {
+                const byLink = {};
+                dates.slice().sort().forEach(date => {
+                    const day = (history && history[date]) || {};
+                    (day[key] || []).forEach(job => {
+                        const link = job.link || '';
+                        if (!link) return;
+                        const prev = byLink[link];
+                        const seen = prev && prev.seen_on ? prev.seen_on.slice() : [];
+                        if (seen.indexOf(date) === -1) seen.push(date);
+                        seen.sort().reverse();
+                        byLink[link] = Object.assign({}, job, {
+                            run_date: date,
+                            seen_on: seen
+                        });
+                    });
+                });
+                return Object.values(byLink);
+            }
+
+            function dateBadge(job) {
+                const extra = (job.seen_on && job.seen_on.length > 1) ? (' +' + (job.seen_on.length - 1)) : '';
+                return '<span class="date-badge">' + escapeHtml(job.run_date || '') + extra + '</span>';
+            }
+
+            function renderMetrics(jobs) {
+                const grid = document.getElementById('metricsGrid');
+                if (!grid) return;
+                const counts = {};
+                jobs.forEach(job => {
+                    const loc = job.location || 'Unknown';
+                    counts[loc] = (counts[loc] || 0) + 1;
+                });
+                const entries = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+                if (!entries.length) {
+                    grid.innerHTML = '<div class="empty-state">No jobs for the selected dates.</div>';
+                    return;
+                }
+                grid.innerHTML = entries.map(loc => (
+                    '<div class="metric-card"><div class="loc-name">' + escapeHtml(loc) +
+                    '</div><div class="loc-count">' + counts[loc] + '</div></div>'
+                )).join('');
+            }
+
+            function renderActiveRows(jobs) {
+                const tbody = document.querySelector('#jobsTable tbody');
+                if (!tbody) return;
+                if (!jobs.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No active roles for the selected dates.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = jobs.map(job => (
+                    '<tr data-job-key="' + escapeHtml(job.link) + '" title="Double-click to mark complete"><td><strong>' + escapeHtml(job.title) + '</strong>' + dateBadge(job) +
+                    '</td><td>' + escapeHtml(job.company) +
+                    '</td><td><span class="score">' + escapeHtml(job.blind_score) +
+                    '</span></td><td><span class="badge">' + escapeHtml(job.location) +
+                    '</span></td><td><a href="' + escapeHtml(job.link) + '" target="_blank" rel="noopener noreferrer">View Job &rarr;</a></td></tr>'
+                )).join('');
+            }
+
+            function renderDiscardedRows(jobs) {
+                const tbody = document.querySelector('#discardedTable tbody');
+                if (!tbody) return;
+                if (!jobs.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No discarded roles for the selected dates.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = jobs.map(job => (
+                    '<tr><td><strong>' + escapeHtml(job.title) + '</strong>' + dateBadge(job) +
+                    '</td><td>' + escapeHtml(job.company) +
+                    '</td><td><span class="badge">' + escapeHtml(job.location) +
+                    '</span></td><td><span class="badge-danger">' + escapeHtml(job.reason) +
+                    '</span></td><td><a href="' + escapeHtml(job.link) + '" target="_blank" rel="noopener noreferrer">View Job &rarr;</a></td></tr>'
+                )).join('');
+            }
+
+            function resetColFilters(tableId) {
+                const table = document.getElementById(tableId);
+                if (!table) return;
+                table.querySelectorAll('.col-search').forEach(input => { input.value = ''; });
+                table.querySelectorAll('.ms-panel').forEach(panel => { panel.innerHTML = ''; });
+                table.querySelectorAll('.ms-toggle').forEach(btn => { btn.textContent = 'All values'; });
+                table.querySelectorAll('.ms-wrap').forEach(wrap => wrap.classList.remove('exclude'));
+                table.querySelectorAll('.col-filter-box').forEach(box => { box.dataset.filterMode = 'include'; });
+                table.querySelectorAll('.ms-mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-mode') === 'include');
+                });
+            }
+
+            function applyDateSelection() {
+                if (!jobHistory) return;
+                const dates = getSelectedDates();
+                const jobs = mergeJobs(jobHistory, dates, 'jobs');
+                const discarded = mergeJobs(jobHistory, dates, 'discarded');
+                renderActiveRows(jobs);
+                renderDiscardedRows(discarded);
+                renderMetrics(jobs);
+                const activeBtn = document.getElementById('activeTabBtn');
+                const discardedBtn = document.getElementById('discardedTabBtn');
+                if (activeBtn) activeBtn.textContent = 'Active Security Roles (' + jobs.length + ')';
+                if (discardedBtn) discardedBtn.textContent = 'Discarded Roles (' + discarded.length + ')';
+                const status = document.getElementById('dateStatus');
+                if (status) {
+                    status.textContent = dates.length
+                        ? ('Showing ' + dates.join(', ') + ' · ' + jobs.length + ' roles')
+                        : 'No dates selected';
+                }
+                resetColFilters('jobsTable');
+                resetColFilters('discardedTable');
+                initFilters('jobsTable');
+                initFilters('discardedTable');
+                paintCompleted();
+                filterTable('jobsTable');
+            }
+
+            function initDateFilter() {
+                if (!jobHistory) return;
+                document.querySelectorAll('.date-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pressed = btn.getAttribute('aria-pressed') === 'true';
+                        btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+                        applyDateSelection();
+                    });
+                });
+                const applyBtn = document.getElementById('dateApply');
+                if (applyBtn) {
+                    applyBtn.addEventListener('click', () => {
+                        const fromVal = (document.getElementById('dateFrom').value || '');
+                        const toVal = (document.getElementById('dateTo').value || '');
+                        if (!fromVal || !toVal) return;
+                        const start = fromVal <= toVal ? fromVal : toVal;
+                        const end = fromVal <= toVal ? toVal : fromVal;
+                        document.querySelectorAll('.date-chip').forEach(btn => {
+                            const day = btn.getAttribute('data-date') || '';
+                            btn.setAttribute('aria-pressed', (day >= start && day <= end) ? 'true' : 'false');
+                        });
+                        applyDateSelection();
+                    });
+                }
+                applyDateSelection();
+            }
+
+            document.addEventListener('click', event => {
+                if (!event.target.closest('.col-filter-box')) {
+                    document.querySelectorAll('.ms-wrap.open').forEach(wrap => wrap.classList.remove('open'));
+                }
+            });
+
+            initCompletedFilter();
+            initCompletedToggle();
+            if (jobHistory) {
+                initDateFilter();
+            } else {
+                initFilters('jobsTable');
+                initFilters('discardedTable');
+                paintCompleted();
+                filterTable('jobsTable');
+            }
+        </script>
+    </body>
+    </html>
+    
