@@ -331,8 +331,8 @@
   },
   "a1 technologies": {
     "company": "A1 Technologies",
-    "fail_count": 1,
-    "last_failed_at": "2026-11-17T05:46:24Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:38:17Z"
   },
   "a11": {
     "company": "A11",
@@ -1376,8 +1376,8 @@
   },
   "afterquery experts": {
     "company": "AfterQuery Experts",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-16T03:55:05Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:37:29Z"
   },
   "afxinfra": {
     "company": "AfxInfra",
@@ -1954,6 +1954,11 @@
     "fail_count": 3,
     "last_failed_at": "2026-12-04T12:06:39Z"
   },
+  "albatha group": {
+    "company": "Albatha Group",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:38:11Z"
+  },
   "albelli": {
     "company": "albelli",
     "fail_count": 3,
@@ -2471,8 +2476,8 @@
   },
   "alois australia": {
     "company": "ALOIS Australia",
-    "fail_count": 12,
-    "last_failed_at": "2026-11-12T04:58:54Z"
+    "fail_count": 13,
+    "last_failed_at": "2026-12-14T11:37:44Z"
   },
   "alois kober gmbh": {
     "company": "Alois Kober GmbH",
@@ -2886,8 +2891,8 @@
   },
   "ampstek": {
     "company": "Ampstek",
-    "fail_count": 76,
-    "last_failed_at": "2026-12-05T05:16:10Z"
+    "fail_count": 77,
+    "last_failed_at": "2026-12-14T11:37:39Z"
   },
   "ampère": {
     "company": "Ampère",
@@ -3921,8 +3926,8 @@
   },
   "artefact": {
     "company": "Artefact",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-09T03:43:44Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:37:31Z"
   },
   "artelia middle-east": {
     "company": "Artelia Middle-East",
@@ -4434,11 +4439,6 @@
     "fail_count": 7,
     "last_failed_at": "2026-11-27T05:55:33Z"
   },
-  "atlassian": {
-    "company": "Atlassian",
-    "fail_count": 19,
-    "last_failed_at": "2026-11-23T04:47:40Z"
-  },
   "atmail": {
     "company": "Atmail",
     "fail_count": 1,
@@ -4483,6 +4483,11 @@
     "company": "ATOSS Software SE",
     "fail_count": 6,
     "last_failed_at": "2026-11-21T04:51:03Z"
+  },
+  "atrium": {
+    "company": "Atrium",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:59Z"
   },
   "atrium (emea)": {
     "company": "Atrium (EMEA)",
@@ -4936,8 +4941,8 @@
   },
   "aventus": {
     "company": "Aventus",
-    "fail_count": 12,
-    "last_failed_at": "2026-11-28T05:34:16Z"
+    "fail_count": 13,
+    "last_failed_at": "2026-12-14T11:38:11Z"
   },
   "averis": {
     "company": "Averis",
@@ -4948,6 +4953,11 @@
     "company": "Avertro",
     "fail_count": 3,
     "last_failed_at": "2026-10-12T03:22:26Z"
+  },
+  "aviate": {
+    "company": "Aviate",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:36:48Z"
   },
   "aviation careers australia": {
     "company": "Aviation Careers Australia",
@@ -5043,6 +5053,11 @@
     "company": "Awign",
     "fail_count": 1,
     "last_failed_at": "2026-10-03T02:57:14Z"
+  },
+  "awign expert": {
+    "company": "Awign Expert",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:02Z"
   },
   "axa": {
     "company": "AXA",
@@ -5576,8 +5591,8 @@
   },
   "bat": {
     "company": "BAT",
-    "fail_count": 20,
-    "last_failed_at": "2026-11-24T07:38:56Z"
+    "fail_count": 21,
+    "last_failed_at": "2026-12-14T11:36:44Z"
   },
   "batronix": {
     "company": "Batronix",
@@ -6076,8 +6091,8 @@
   },
   "betashares": {
     "company": "Betashares",
-    "fail_count": 6,
-    "last_failed_at": "2026-11-21T04:50:48Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:37:38Z"
   },
   "beter healthcare": {
     "company": "Beter Healthcare",
@@ -7469,11 +7484,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-11-04T03:59:30Z"
   },
-  "bt group": {
-    "company": "BT Group",
-    "fail_count": 45,
-    "last_failed_at": "2026-12-04T12:06:17Z"
-  },
   "bti executive search": {
     "company": "BTI Executive Search",
     "fail_count": 1,
@@ -7706,8 +7716,8 @@
   },
   "burns & mcdonnell india": {
     "company": "Burns & McDonnell India",
-    "fail_count": 6,
-    "last_failed_at": "2026-11-07T03:46:42Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:36:50Z"
   },
   "burns sheehan": {
     "company": "Burns Sheehan",
@@ -9791,8 +9801,8 @@
   },
   "cloudstaff": {
     "company": "Cloudstaff",
-    "fail_count": 1,
-    "last_failed_at": "2026-11-17T05:44:59Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:36:49Z"
   },
   "cloudsutra": {
     "company": "CloudSutra",
@@ -10596,8 +10606,8 @@
   },
   "confidential careers": {
     "company": "Confidential Careers",
-    "fail_count": 12,
-    "last_failed_at": "2026-10-31T03:22:24Z"
+    "fail_count": 13,
+    "last_failed_at": "2026-12-14T11:38:15Z"
   },
   "confidential employer": {
     "company": "Confidential Employer",
@@ -11129,11 +11139,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-10-30T03:35:10Z"
   },
-  "coupang": {
-    "company": "Coupang",
-    "fail_count": 13,
-    "last_failed_at": "2026-12-04T12:06:03Z"
-  },
   "coursera": {
     "company": "Coursera",
     "fail_count": 2,
@@ -11201,8 +11206,8 @@
   },
   "cpl": {
     "company": "Cpl",
-    "fail_count": 41,
-    "last_failed_at": "2026-12-12T12:59:50Z"
+    "fail_count": 42,
+    "last_failed_at": "2026-12-14T11:37:56Z"
   },
   "cplace": {
     "company": "cplace",
@@ -11331,8 +11336,8 @@
   },
   "creditorwatch": {
     "company": "CreditorWatch",
-    "fail_count": 42,
-    "last_failed_at": "2026-12-07T05:15:45Z"
+    "fail_count": 43,
+    "last_failed_at": "2026-12-14T11:37:34Z"
   },
   "creditreform krefeld lienau kg": {
     "company": "Creditreform Krefeld Lienau KG",
@@ -11546,8 +11551,8 @@
   },
   "ctc": {
     "company": "CTC",
-    "fail_count": 1,
-    "last_failed_at": "2026-10-29T03:33:03Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:37:10Z"
   },
   "ctos": {
     "company": "CTOS",
@@ -12196,8 +12201,8 @@
   },
   "datalunix": {
     "company": "DataLunix",
-    "fail_count": 10,
-    "last_failed_at": "2026-12-11T12:51:42Z"
+    "fail_count": 12,
+    "last_failed_at": "2026-12-14T11:37:00Z"
   },
   "datamaran": {
     "company": "Datamaran",
@@ -12368,6 +12373,11 @@
     "company": "DDP Consulting",
     "fail_count": 1,
     "last_failed_at": "2026-11-06T04:17:24Z"
+  },
+  "dds it": {
+    "company": "DDS IT",
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:38:19Z"
   },
   "ddsc": {
     "company": "DDSC",
@@ -12846,8 +12856,8 @@
   },
   "deutsche börse group": {
     "company": "Deutsche Börse Group",
-    "fail_count": 31,
-    "last_failed_at": "2026-11-24T07:39:09Z"
+    "fail_count": 32,
+    "last_failed_at": "2026-12-14T11:37:06Z"
   },
   "deutsche kautionskasse ag": {
     "company": "Deutsche Kautionskasse AG",
@@ -13551,8 +13561,8 @@
   },
   "doda (デューダ)": {
     "company": "doda (デューダ)",
-    "fail_count": 1093,
-    "last_failed_at": "2026-12-08T09:03:11Z"
+    "fail_count": 1099,
+    "last_failed_at": "2026-12-14T11:38:07Z"
   },
   "dodoai inc.": {
     "company": "dodoAI Inc.",
@@ -14584,6 +14594,11 @@
     "fail_count": 4,
     "last_failed_at": "2026-10-09T03:45:13Z"
   },
+  "eidiko systems integrators private limited": {
+    "company": "EIDIKO Systems Integrators Private Limited",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:36:41Z"
+  },
   "eiffel": {
     "company": "EIFFEL",
     "fail_count": 2,
@@ -14871,8 +14886,8 @@
   },
   "emagine": {
     "company": "emagine",
-    "fail_count": 23,
-    "last_failed_at": "2026-12-10T12:06:33Z"
+    "fail_count": 24,
+    "last_failed_at": "2026-12-14T11:36:38Z"
   },
   "emagine netherlands": {
     "company": "emagine Netherlands",
@@ -15339,11 +15354,6 @@
     "fail_count": 7,
     "last_failed_at": "2026-12-11T12:51:42Z"
   },
-  "ensono": {
-    "company": "Ensono",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-05T04:17:39Z"
-  },
   "enstream lp": {
     "company": "EnStream LP",
     "fail_count": 2,
@@ -15586,8 +15596,8 @@
   },
   "equisoft": {
     "company": "Equisoft",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-04T03:58:05Z"
+    "fail_count": 6,
+    "last_failed_at": "2026-12-14T11:37:30Z"
   },
   "equitalent": {
     "company": "EquiTalent",
@@ -16103,6 +16113,11 @@
     "company": "EvolTech",
     "fail_count": 1,
     "last_failed_at": "2026-08-29T00:02:52Z"
+  },
+  "evonsys": {
+    "company": "EvonSys",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:12Z"
   },
   "evooq": {
     "company": "Evooq",
@@ -16906,8 +16921,8 @@
   },
   "first citizens india": {
     "company": "First Citizens India",
-    "fail_count": 18,
-    "last_failed_at": "2026-12-03T22:53:01Z"
+    "fail_count": 19,
+    "last_failed_at": "2026-12-14T11:36:53Z"
   },
   "first digital": {
     "company": "First Digital",
@@ -17126,8 +17141,8 @@
   },
   "flexiple": {
     "company": "Flexiple",
-    "fail_count": 65,
-    "last_failed_at": "2026-12-13T10:50:59Z"
+    "fail_count": 67,
+    "last_failed_at": "2026-12-14T11:37:14Z"
   },
   "flexspring": {
     "company": "Flexspring",
@@ -17586,8 +17601,8 @@
   },
   "fpt asia pacific": {
     "company": "FPT Asia Pacific",
-    "fail_count": 9,
-    "last_failed_at": "2026-11-26T05:59:58Z"
+    "fail_count": 10,
+    "last_failed_at": "2026-12-14T11:37:16Z"
   },
   "fpt japan": {
     "company": "FPT Japan",
@@ -17806,8 +17821,8 @@
   },
   "fruition group ireland": {
     "company": "Fruition Group Ireland",
-    "fail_count": 98,
-    "last_failed_at": "2026-12-09T08:37:54Z"
+    "fail_count": 100,
+    "last_failed_at": "2026-12-14T11:37:54Z"
   },
   "fruition it resources limited": {
     "company": "FRUITION IT RESOURCES LIMITED",
@@ -18061,8 +18076,8 @@
   },
   "gaidoor recruit": {
     "company": "GAIDOOR RECRUIT",
-    "fail_count": 50,
-    "last_failed_at": "2026-12-13T10:51:12Z"
+    "fail_count": 51,
+    "last_failed_at": "2026-12-14T11:38:05Z"
   },
   "gainrep": {
     "company": "Gainrep",
@@ -18513,6 +18528,11 @@
     "company": "Generative Futures",
     "fail_count": 2,
     "last_failed_at": "2026-10-07T03:25:05Z"
+  },
+  "generativx": {
+    "company": "GenerativX",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:07Z"
   },
   "genesis": {
     "company": "Genesis",
@@ -19444,11 +19464,6 @@
     "fail_count": 2,
     "last_failed_at": "2026-10-03T02:57:09Z"
   },
-  "greyorange": {
-    "company": "GreyOrange",
-    "fail_count": 3,
-    "last_failed_at": "2026-09-19T02:17:13Z"
-  },
   "grid dynamics": {
     "company": "Grid Dynamics",
     "fail_count": 15,
@@ -19608,11 +19623,6 @@
     "company": "GSK Solutions Inc.",
     "fail_count": 1,
     "last_failed_at": "2026-11-20T04:55:25Z"
-  },
-  "gspann technologies, inc": {
-    "company": "GSPANN Technologies, Inc",
-    "fail_count": 4,
-    "last_failed_at": "2026-10-19T02:26:48Z"
   },
   "gtc recruitment": {
     "company": "GTC Recruitment",
@@ -20149,11 +20159,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-10-16T02:18:16Z"
   },
-  "harness": {
-    "company": "Harness",
-    "fail_count": 20,
-    "last_failed_at": "2026-12-05T05:15:25Z"
-  },
   "harnham": {
     "company": "Harnham",
     "fail_count": 5,
@@ -20633,11 +20638,6 @@
     "company": "HEVILIFT",
     "fail_count": 1,
     "last_failed_at": "2026-10-10T03:26:27Z"
-  },
-  "hevo data": {
-    "company": "Hevo Data",
-    "fail_count": 1,
-    "last_failed_at": "2026-11-04T03:57:00Z"
   },
   "hexagon autonomous solutions": {
     "company": "Hexagon Autonomous Solutions",
@@ -21369,11 +21369,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-11-26T05:59:56Z"
   },
-  "huron": {
-    "company": "Huron",
-    "fail_count": 3,
-    "last_failed_at": "2026-11-12T04:56:44Z"
-  },
   "hutt city council": {
     "company": "Hutt City Council",
     "fail_count": 3,
@@ -21591,8 +21586,8 @@
   },
   "ia financial group (industrial alliance)": {
     "company": "iA Financial Group (Industrial Alliance)",
-    "fail_count": 7,
-    "last_failed_at": "2026-11-28T05:33:38Z"
+    "fail_count": 8,
+    "last_failed_at": "2026-12-14T11:37:29Z"
   },
   "iag": {
     "company": "IAG",
@@ -21736,8 +21731,8 @@
   },
   "iconnect it business solutions dmcc": {
     "company": "iConnect IT Business Solutions DMCC",
-    "fail_count": 23,
-    "last_failed_at": "2026-11-13T04:10:20Z"
+    "fail_count": 24,
+    "last_failed_at": "2026-12-14T11:38:10Z"
   },
   "icrest": {
     "company": "ICREST",
@@ -21868,11 +21863,6 @@
     "company": "iExperts ⭐️⭐️⭐️⭐️⭐️",
     "fail_count": 1,
     "last_failed_at": "2026-10-18T02:11:42Z"
-  },
-  "iff": {
-    "company": "IFF",
-    "fail_count": 4,
-    "last_failed_at": "2026-10-29T03:33:03Z"
   },
   "ifindtech ltd": {
     "company": "iFindTech Ltd",
@@ -22201,8 +22191,8 @@
   },
   "inception42": {
     "company": "Inception42",
-    "fail_count": 12,
-    "last_failed_at": "2026-11-13T04:10:29Z"
+    "fail_count": 13,
+    "last_failed_at": "2026-12-14T11:38:14Z"
   },
   "inchcape shipping services": {
     "company": "Inchcape Shipping Services",
@@ -22531,8 +22521,8 @@
   },
   "ingenio global": {
     "company": "Ingenio Global",
-    "fail_count": 4,
-    "last_failed_at": "2026-10-28T03:08:23Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:37:57Z"
   },
   "ingenious minds": {
     "company": "Ingenious Minds",
@@ -22891,8 +22881,8 @@
   },
   "intellectt inc": {
     "company": "Intellectt Inc",
-    "fail_count": 1,
-    "last_failed_at": "2026-11-21T04:50:17Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:37:03Z"
   },
   "intellias": {
     "company": "Intellias",
@@ -23601,8 +23591,8 @@
   },
   "itbility": {
     "company": "ITbility",
-    "fail_count": 52,
-    "last_failed_at": "2026-12-02T19:14:40Z"
+    "fail_count": 53,
+    "last_failed_at": "2026-12-14T11:37:43Z"
   },
   "itc infotech": {
     "company": "ITC Infotech",
@@ -24049,11 +24039,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-09-16T02:27:31Z"
   },
-  "jfrog": {
-    "company": "JFrog",
-    "fail_count": 11,
-    "last_failed_at": "2026-11-29T04:40:02Z"
-  },
   "jiohotstar": {
     "company": "JioHotstar",
     "fail_count": 2,
@@ -24131,8 +24116,8 @@
   },
   "jobs via efinancialcareers": {
     "company": "Jobs via eFinancialCareers",
-    "fail_count": 2,
-    "last_failed_at": "2026-12-11T12:52:00Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:37:59Z"
   },
   "jobs web3": {
     "company": "Jobs Web3",
@@ -24428,6 +24413,11 @@
     "company": "K&K Talents",
     "fail_count": 3,
     "last_failed_at": "2026-09-12T02:13:09Z"
+  },
+  "k-id": {
+    "company": "k-ID",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:17Z"
   },
   "k12 hunar": {
     "company": "K12 Hunar",
@@ -25051,8 +25041,8 @@
   },
   "kloudynet": {
     "company": "Kloudynet",
-    "fail_count": 10,
-    "last_failed_at": "2026-12-10T12:06:05Z"
+    "fail_count": 11,
+    "last_failed_at": "2026-12-14T11:37:22Z"
   },
   "klue": {
     "company": "Klue",
@@ -25248,6 +25238,11 @@
     "company": "koundinyasa Technology Services",
     "fail_count": 1,
     "last_failed_at": "2026-11-06T04:16:44Z"
+  },
+  "kovaan": {
+    "company": "Kovaan",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:36:54Z"
   },
   "kpg99 inc": {
     "company": "KPG99 INC",
@@ -25596,8 +25591,8 @@
   },
   "land transport authority (lta) singapore": {
     "company": "Land Transport Authority (LTA) Singapore",
-    "fail_count": 24,
-    "last_failed_at": "2026-11-27T05:54:26Z"
+    "fail_count": 25,
+    "last_failed_at": "2026-12-14T11:37:17Z"
   },
   "landeshauptstadt münchen": {
     "company": "Landeshauptstadt München",
@@ -25969,6 +25964,11 @@
     "fail_count": 1,
     "last_failed_at": "2026-11-19T05:06:26Z"
   },
+  "lemon.io": {
+    "company": "Lemon.io",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:26Z"
+  },
   "lemonbeat": {
     "company": "lemonbeat",
     "fail_count": 1,
@@ -26293,11 +26293,6 @@
     "company": "Lime",
     "fail_count": 7,
     "last_failed_at": "2026-10-16T02:18:37Z"
-  },
-  "lime recruitment": {
-    "company": "Lime Recruitment",
-    "fail_count": 1,
-    "last_failed_at": "2026-09-04T00:08:05Z"
   },
   "limelight software": {
     "company": "Limelight Software",
@@ -26836,8 +26831,8 @@
   },
   "ltm": {
     "company": "LTM",
-    "fail_count": 40,
-    "last_failed_at": "2026-12-03T22:53:09Z"
+    "fail_count": 42,
+    "last_failed_at": "2026-12-14T11:37:49Z"
   },
   "lucid support services ltd": {
     "company": "Lucid Support Services Ltd",
@@ -27441,8 +27436,8 @@
   },
   "mantel": {
     "company": "Mantel",
-    "fail_count": 17,
-    "last_failed_at": "2026-11-16T03:54:19Z"
+    "fail_count": 18,
+    "last_failed_at": "2026-12-14T11:37:47Z"
   },
   "manulife": {
     "company": "Manulife",
@@ -28204,6 +28199,11 @@
     "fail_count": 1,
     "last_failed_at": "2026-09-04T00:07:33Z"
   },
+  "medow health": {
+    "company": "Medow Health",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:46Z"
+  },
   "medpace": {
     "company": "Medpace",
     "fail_count": 6,
@@ -28739,11 +28739,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-10-14T02:46:34Z"
   },
-  "milestone technologies, inc.": {
-    "company": "Milestone Technologies, Inc.",
-    "fail_count": 11,
-    "last_failed_at": "2026-12-07T05:15:48Z"
-  },
   "millenilink": {
     "company": "Millenilink",
     "fail_count": 1,
@@ -29031,8 +29026,8 @@
   },
   "mitigata™ - full-stack cyber resilience": {
     "company": "Mitigata™ - Full-Stack Cyber Resilience",
-    "fail_count": 8,
-    "last_failed_at": "2026-11-17T05:45:03Z"
+    "fail_count": 9,
+    "last_failed_at": "2026-12-14T11:36:44Z"
   },
   "mitigo group": {
     "company": "Mitigo Group",
@@ -29421,8 +29416,8 @@
   },
   "morgan mckinley": {
     "company": "Morgan McKinley",
-    "fail_count": 59,
-    "last_failed_at": "2026-12-02T19:15:13Z"
+    "fail_count": 61,
+    "last_failed_at": "2026-12-14T11:38:07Z"
   },
   "moring ai": {
     "company": "Moring AI",
@@ -30109,11 +30104,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-11-12T04:59:34Z"
   },
-  "nasdaq": {
-    "company": "Nasdaq",
-    "fail_count": 2,
-    "last_failed_at": "2026-10-28T03:07:13Z"
-  },
   "nasugroup.com": {
     "company": "Nasugroup.com",
     "fail_count": 1,
@@ -30616,8 +30606,8 @@
   },
   "netwealth - see wealth differently (asx:nwl)": {
     "company": "Netwealth - See Wealth Differently (ASX:NWL)",
-    "fail_count": 7,
-    "last_failed_at": "2026-11-26T06:00:54Z"
+    "fail_count": 8,
+    "last_failed_at": "2026-12-14T11:37:35Z"
   },
   "netwitz sdn bhd": {
     "company": "Netwitz Sdn Bhd",
@@ -31126,8 +31116,8 @@
   },
   "nirvana insurance": {
     "company": "Nirvana Insurance",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-01T03:18:30Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:36:52Z"
   },
   "nisus australia": {
     "company": "Nisus Australia",
@@ -31348,6 +31338,11 @@
     "company": "Northport (Malaysia) Bhd",
     "fail_count": 2,
     "last_failed_at": "2026-10-07T03:22:52Z"
+  },
+  "northrop grumman australia": {
+    "company": "Northrop Grumman Australia",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:42Z"
   },
   "northrop grumman uk": {
     "company": "Northrop Grumman UK",
@@ -31616,8 +31611,8 @@
   },
   "nsw land registry services": {
     "company": "NSW Land Registry Services",
-    "fail_count": 1,
-    "last_failed_at": "2026-11-24T07:39:36Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:37:42Z"
   },
   "nsw police force": {
     "company": "NSW Police Force",
@@ -31646,8 +31641,8 @@
   },
   "ntq japan inc": {
     "company": "NTQ Japan Inc",
-    "fail_count": 1,
-    "last_failed_at": "2026-10-06T03:56:35Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:38:02Z"
   },
   "ntt data business solutions": {
     "company": "NTT DATA Business Solutions",
@@ -32121,8 +32116,8 @@
   },
   "oliver james": {
     "company": "Oliver James",
-    "fail_count": 24,
-    "last_failed_at": "2026-11-17T05:45:48Z"
+    "fail_count": 25,
+    "last_failed_at": "2026-12-14T11:37:57Z"
   },
   "oliver peters": {
     "company": "Oliver Peters",
@@ -32336,8 +32331,8 @@
   },
   "onerway": {
     "company": "ONERWAY",
-    "fail_count": 1,
-    "last_failed_at": "2026-10-31T03:20:22Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:37:18Z"
   },
   "oneshot.earth": {
     "company": "oneshot.earth",
@@ -33436,8 +33431,8 @@
   },
   "partly": {
     "company": "Partly",
-    "fail_count": 16,
-    "last_failed_at": "2026-12-09T08:37:58Z"
+    "fail_count": 17,
+    "last_failed_at": "2026-12-14T11:38:20Z"
   },
   "partners group": {
     "company": "Partners Group",
@@ -33674,6 +33669,11 @@
     "fail_count": 2,
     "last_failed_at": "2026-10-16T02:19:33Z"
   },
+  "pensure.ai": {
+    "company": "Pensure.ai",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:35Z"
+  },
   "penta consulting": {
     "company": "Penta Consulting",
     "fail_count": 10,
@@ -33781,8 +33781,8 @@
   },
   "peoplex inc. active connector group": {
     "company": "PeopleX Inc. Active Connector Group",
-    "fail_count": 6,
-    "last_failed_at": "2026-10-30T03:37:32Z"
+    "fail_count": 8,
+    "last_failed_at": "2026-12-14T11:38:06Z"
   },
   "pepper advantage": {
     "company": "Pepper Advantage",
@@ -34038,11 +34038,6 @@
     "company": "Phoenix It Consultancy Limited",
     "fail_count": 2,
     "last_failed_at": "2026-11-03T04:39:22Z"
-  },
-  "phonepe": {
-    "company": "PhonePe",
-    "fail_count": 10,
-    "last_failed_at": "2026-12-03T22:53:02Z"
   },
   "phorest software": {
     "company": "Phorest Software",
@@ -34681,13 +34676,8 @@
   },
   "premium graduate placements (pgp australia)": {
     "company": "Premium Graduate Placements (PGP Australia)",
-    "fail_count": 1,
-    "last_failed_at": "2026-10-30T03:36:51Z"
-  },
-  "presales collective": {
-    "company": "PreSales Collective",
-    "fail_count": 11,
-    "last_failed_at": "2026-11-10T05:16:43Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:37:38Z"
   },
   "prescience insilico": {
     "company": "Prescience Insilico",
@@ -34731,8 +34721,8 @@
   },
   "primark": {
     "company": "Primark",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-25T06:07:41Z"
+    "fail_count": 6,
+    "last_failed_at": "2026-12-14T11:37:53Z"
   },
   "primary goal": {
     "company": "Primary Goal",
@@ -34826,8 +34816,8 @@
   },
   "privasia technology berhad": {
     "company": "PRIVASIA Technology Berhad",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-03T04:38:39Z"
+    "fail_count": 6,
+    "last_failed_at": "2026-12-14T11:37:21Z"
   },
   "private advertiser": {
     "company": "Private Advertiser",
@@ -34933,6 +34923,11 @@
     "company": "ProFound People",
     "fail_count": 3,
     "last_failed_at": "2026-10-22T02:34:03Z"
+  },
+  "profound.me": {
+    "company": "profound.me",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:36:37Z"
   },
   "profusion": {
     "company": "Profusion",
@@ -35449,11 +35444,6 @@
     "fail_count": 10,
     "last_failed_at": "2026-12-10T12:05:54Z"
   },
-  "pwc": {
-    "company": "PwC",
-    "fail_count": 5,
-    "last_failed_at": "2026-12-09T08:37:27Z"
-  },
   "pwc australia": {
     "company": "PwC Australia",
     "fail_count": 23,
@@ -35474,11 +35464,6 @@
     "fail_count": 16,
     "last_failed_at": "2026-12-09T08:37:27Z"
   },
-  "pwc new zealand": {
-    "company": "PwC New Zealand",
-    "fail_count": 15,
-    "last_failed_at": "2026-11-23T04:49:02Z"
-  },
   "pwc south east asia consulting": {
     "company": "PwC South East Asia Consulting",
     "fail_count": 1,
@@ -35498,6 +35483,11 @@
     "company": "px Group",
     "fail_count": 2,
     "last_failed_at": "2026-10-08T03:38:40Z"
+  },
+  "px health ireland": {
+    "company": "PX Health Ireland",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:58Z"
   },
   "pyramid consulting, inc": {
     "company": "Pyramid Consulting, Inc",
@@ -35531,8 +35521,8 @@
   },
   "q1 technologies, inc.": {
     "company": "Q1 Technologies, Inc.",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-21T04:50:36Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:38:10Z"
   },
   "q2": {
     "company": "Q2",
@@ -35796,8 +35786,8 @@
   },
   "qualizeal": {
     "company": "QualiZeal",
-    "fail_count": 13,
-    "last_failed_at": "2026-12-01T13:06:23Z"
+    "fail_count": 14,
+    "last_failed_at": "2026-12-14T11:37:07Z"
   },
   "qualogy": {
     "company": "Qualogy",
@@ -36064,11 +36054,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-10-28T03:05:53Z"
   },
-  "r systems": {
-    "company": "R Systems",
-    "fail_count": 14,
-    "last_failed_at": "2026-11-09T03:43:33Z"
-  },
   "r&c request gmbh": {
     "company": "R&C Request GmbH",
     "fail_count": 1,
@@ -36203,11 +36188,6 @@
     "company": "Radley James",
     "fail_count": 3,
     "last_failed_at": "2026-10-27T02:56:43Z"
-  },
-  "radware": {
-    "company": "Radware",
-    "fail_count": 11,
-    "last_failed_at": "2026-11-12T04:58:43Z"
   },
   "raffles hotels & resorts": {
     "company": "Raffles Hotels & Resorts",
@@ -36706,8 +36686,8 @@
   },
   "red tic": {
     "company": "RED TIC",
-    "fail_count": 6,
-    "last_failed_at": "2026-11-15T03:52:35Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:37:27Z"
   },
   "redacto": {
     "company": "Redacto",
@@ -36908,11 +36888,6 @@
     "company": "RELIX HR Consulting Pvt Ltd - Recruitment Partner for Excellence",
     "fail_count": 4,
     "last_failed_at": "2026-11-10T05:16:30Z"
-  },
-  "reltio": {
-    "company": "Reltio",
-    "fail_count": 14,
-    "last_failed_at": "2026-11-01T03:18:17Z"
   },
   "relx": {
     "company": "RELX",
@@ -38404,11 +38379,6 @@
     "fail_count": 1,
     "last_failed_at": "2026-12-02T19:14:16Z"
   },
-  "sage": {
-    "company": "Sage",
-    "fail_count": 8,
-    "last_failed_at": "2026-11-28T05:33:21Z"
-  },
   "sagebeans rpo": {
     "company": "SageBeans RPO",
     "fail_count": 2,
@@ -39141,8 +39111,8 @@
   },
   "searchability®": {
     "company": "Searchability®",
-    "fail_count": 7,
-    "last_failed_at": "2026-10-23T02:37:40Z"
+    "fail_count": 8,
+    "last_failed_at": "2026-12-14T11:37:48Z"
   },
   "searchapi": {
     "company": "SearchApi",
@@ -39476,13 +39446,8 @@
   },
   "sekuro": {
     "company": "Sekuro",
-    "fail_count": 11,
-    "last_failed_at": "2026-11-14T04:07:49Z"
-  },
-  "sekuro asia - an insight company": {
-    "company": "Sekuro Asia - An Insight Company",
-    "fail_count": 9,
-    "last_failed_at": "2026-11-19T05:04:58Z"
+    "fail_count": 12,
+    "last_failed_at": "2026-12-14T11:37:47Z"
   },
   "selangor human resource development centre (shrdc)": {
     "company": "Selangor Human Resource Development Centre (SHRDC)",
@@ -39981,8 +39946,8 @@
   },
   "showtime consulting": {
     "company": "Showtime Consulting",
-    "fail_count": 17,
-    "last_failed_at": "2026-11-26T06:00:45Z"
+    "fail_count": 18,
+    "last_failed_at": "2026-12-14T11:37:49Z"
   },
   "shure india": {
     "company": "Shure India",
@@ -40229,11 +40194,6 @@
     "fail_count": 3,
     "last_failed_at": "2026-11-14T04:07:56Z"
   },
-  "simcorp": {
-    "company": "SimCorp",
-    "fail_count": 31,
-    "last_failed_at": "2026-11-24T07:39:04Z"
-  },
   "sime": {
     "company": "Sime",
     "fail_count": 1,
@@ -40256,8 +40216,8 @@
   },
   "simotech": {
     "company": "SimoTech",
-    "fail_count": 4,
-    "last_failed_at": "2026-12-03T22:53:22Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:37:58Z"
   },
   "simplestudy": {
     "company": "SimpleStudy",
@@ -40946,8 +40906,8 @@
   },
   "socialite recruitment ltd.": {
     "company": "Socialite Recruitment Ltd.",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-20T04:57:00Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:38:18Z"
   },
   "socium": {
     "company": "Socium",
@@ -41096,8 +41056,8 @@
   },
   "sokin": {
     "company": "Sokin",
-    "fail_count": 5,
-    "last_failed_at": "2026-11-17T05:46:21Z"
+    "fail_count": 6,
+    "last_failed_at": "2026-12-14T11:38:12Z"
   },
   "solaris se": {
     "company": "Solaris SE",
@@ -42026,8 +41986,8 @@
   },
   "staff connect uae": {
     "company": "Staff Connect UAE",
-    "fail_count": 17,
-    "last_failed_at": "2026-12-11T12:52:06Z"
+    "fail_count": 19,
+    "last_failed_at": "2026-12-14T11:38:13Z"
   },
   "staffbase": {
     "company": "Staffbase",
@@ -42689,6 +42649,11 @@
     "fail_count": 5,
     "last_failed_at": "2026-10-02T03:12:52Z"
   },
+  "success pact": {
+    "company": "Success Pact",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:36:57Z"
+  },
   "successday": {
     "company": "SuccessDay",
     "fail_count": 1,
@@ -43236,8 +43201,8 @@
   },
   "synthires": {
     "company": "Synthires",
-    "fail_count": 37,
-    "last_failed_at": "2026-11-17T05:45:04Z"
+    "fail_count": 38,
+    "last_failed_at": "2026-12-14T11:37:25Z"
   },
   "synthomer": {
     "company": "Synthomer",
@@ -43306,8 +43271,8 @@
   },
   "systems limited - apac": {
     "company": "Systems Limited - APAC",
-    "fail_count": 3,
-    "last_failed_at": "2026-12-12T12:59:46Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:37:20Z"
   },
   "systemsgo": {
     "company": "systemsGo",
@@ -45081,8 +45046,8 @@
   },
   "the missing link": {
     "company": "The Missing Link",
-    "fail_count": 24,
-    "last_failed_at": "2026-12-01T13:07:06Z"
+    "fail_count": 25,
+    "last_failed_at": "2026-12-14T11:37:41Z"
   },
   "the mlc group": {
     "company": "The MLC Group",
@@ -45986,8 +45951,8 @@
   },
   "tower insurance": {
     "company": "Tower Insurance",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-19T05:06:34Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:38:20Z"
   },
   "tower research capital": {
     "company": "Tower Research Capital",
@@ -46273,11 +46238,6 @@
     "company": "Trebecon LLC",
     "fail_count": 1,
     "last_failed_at": "2026-11-12T04:56:52Z"
-  },
-  "tredence inc.": {
-    "company": "Tredence Inc.",
-    "fail_count": 6,
-    "last_failed_at": "2026-10-28T03:05:53Z"
   },
   "tredion ict & telecom": {
     "company": "Tredion ICT & Telecom",
@@ -46591,8 +46551,8 @@
   },
   "truemeds": {
     "company": "Truemeds",
-    "fail_count": 6,
-    "last_failed_at": "2026-11-18T05:10:28Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:36:37Z"
   },
   "truenorth®": {
     "company": "TrueNorth®",
@@ -47613,6 +47573,11 @@
     "company": "Upsun (formerly Platform.sh)",
     "fail_count": 2,
     "last_failed_at": "2026-10-06T03:55:57Z"
+  },
+  "upteam": {
+    "company": "Upteam",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:43Z"
   },
   "upvest": {
     "company": "Upvest",
@@ -49591,8 +49556,8 @@
   },
   "westay": {
     "company": "WESTAY",
-    "fail_count": 1,
-    "last_failed_at": "2026-10-22T02:33:57Z"
+    "fail_count": 2,
+    "last_failed_at": "2026-12-14T11:38:13Z"
   },
   "westbourne": {
     "company": "Westbourne",
@@ -49873,6 +49838,11 @@
     "company": "Winston Fox",
     "fail_count": 4,
     "last_failed_at": "2026-11-20T04:55:30Z"
+  },
+  "winter": {
+    "company": "Winter",
+    "fail_count": 1,
+    "last_failed_at": "2026-12-14T11:37:13Z"
   },
   "wiraa": {
     "company": "Wiraa",
@@ -50946,8 +50916,8 @@
   },
   "zeiss india": {
     "company": "ZEISS India",
-    "fail_count": 4,
-    "last_failed_at": "2026-11-18T05:10:30Z"
+    "fail_count": 5,
+    "last_failed_at": "2026-12-14T11:36:37Z"
   },
   "zelar": {
     "company": "Zelar",
@@ -51326,8 +51296,8 @@
   },
   "zuru": {
     "company": "ZURU",
-    "fail_count": 6,
-    "last_failed_at": "2026-11-22T04:07:14Z"
+    "fail_count": 7,
+    "last_failed_at": "2026-12-14T11:38:18Z"
   },
   "zus coffee": {
     "company": "ZUS COFFEE",
